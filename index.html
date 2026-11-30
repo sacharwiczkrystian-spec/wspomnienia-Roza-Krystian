@@ -884,6 +884,17 @@ window.addEventListener("unhandledrejection",e=>{console.error(e.reason)});
   const link=document.createElement("a");link.className="btn";link.href="/firmy-wspolpracujace.html";link.textContent="Poznaj partnera ŻAK";
   card.append(label,name,title,description,link);box.append(card);
  };
+ const addMadameBukietAd=()=>{
+  if([...box.querySelectorAll(".home-partner-card h3")].some(el=>el.textContent.includes("Madame Bukiet")))return;
+  const card=document.createElement("article");card.className="home-partner-card home-partner-featured";
+  const label=document.createElement("span");label.className="home-partner-ad-label";label.textContent="REKLAMA PARTNERSKA";
+  const name=document.createElement("h3");name.textContent="Kwiaciarnia Madame Bukiet · Stargard";
+  const title=document.createElement("strong");title.textContent="Poznaj naszego kwiaciarskiego partnera";
+  const description=document.createElement("p");description.textContent="Kwiaciarnia Madame Bukiet ze Stargardu zaprasza do kontaktu. Telefon: 501 612 943.";
+  const link=document.createElement("a");link.className="btn";link.href="tel:501612943";link.textContent="Zadzwoń: 501 612 943";
+  const directory=document.createElement("a");directory.className="btn";directory.href="/firmy-wspolpracujace.html";directory.textContent="Zobacz partnerów LOVE Story";
+  card.append(label,name,title,description,link,directory);box.append(card);
+ };
  const endpoint="https://khggputlakhupiypybic.supabase.co/rest/v1/company_ads?select=id,company_name,title,description,website_url,contact_email,phone&status=eq.approved&order=created_at.desc";
  fetch(endpoint,{headers:{apikey:"sb_publishable_NKmlxY9hjAVDeSD4FEhZhQ_8_AOunOe"}})
   .then(response=>{if(!response.ok)throw new Error("Nie udało się pobrać reklam.");return response.json()})
@@ -904,10 +915,11 @@ window.addEventListener("unhandledrejection",e=>{console.error(e.reason)});
      box.append(card);
     });
    }
-   addGsnAd();addZakAd();
+   addGsnAd();
    addZakAd();
+   addMadameBukietAd();
   })
-  .catch(()=>{box.replaceChildren();const fallback=document.createElement("div");fallback.className="home-partner-empty";fallback.textContent="Lista reklam jest chwilowo niedostępna.";box.append(fallback);addGsnAd()});
+  .catch(()=>{box.replaceChildren();const fallback=document.createElement("div");fallback.className="home-partner-empty";fallback.textContent="Lista reklam jest chwilowo niedostępna.";box.append(fallback);addGsnAd();addZakAd();addMadameBukietAd()});
 })();
 </script>
 
