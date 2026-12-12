@@ -13,6 +13,7 @@
  addCard("Duda-Design","Strony internetowe • Social media marketing","Agencja interaktywna oferująca tworzenie stron i sklepów WWW oraz marketing w mediach społecznościowych.");
  addCard("Militaria Stargard","Partner projektu LOVE Story","Militaria Stargard dołącza do grona partnerów projektu LOVE Story.");
  addCard("Demline","Partner projektu LOVE Story","Demline dołącza do grona partnerów projektu LOVE Story.");
+ addCard("Centrum Nauki i Biznesu Żak — Stargard","Partner projektu LOVE Story","Placówka edukacyjna w Stargardzie oferująca kształcenie i kursy dla dorosłych.");
  try{
   const r=await fetch("https://khggputlakhupiypybic.supabase.co/rest/v1/company_ads?select=id,company_name,title,description,website_url,contact_email,phone&status=eq.approved&order=created_at.desc",{headers:{apikey:"sb_publishable_NKmlxY9hjAVDeSD4FEhZhQ_8_AOunOe"}});
   if(!r.ok)throw Error("HTTP "+r.status);
