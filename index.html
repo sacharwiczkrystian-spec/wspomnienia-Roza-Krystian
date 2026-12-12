@@ -443,7 +443,7 @@ $("year").textContent=new Date().getFullYear();$("memoryDate").value=new Date().
 function startSiteVisitTracking(){
   try{
     const consent=JSON.parse(localStorage.getItem("loveStoryCookieChoiceV2")||"null");
-    if(consent?.choice!=="optional-accepted"||!window.sb||typeof sb.rpc!=="function")return;
+    if(consent?.choice!=="optional-accepted"||typeof sb==="undefined"||typeof sb.rpc!=="function")return;
     let visitorId=localStorage.getItem("loveStoryVisitorIdV1");
     if(!visitorId){
       if(!window.crypto?.getRandomValues)return;
