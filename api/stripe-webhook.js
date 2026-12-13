@@ -54,35 +54,51 @@ async function expirePremium(userId) {
     body: JSON.stringify({ expires_at: new Date().toISOString(), updated_at: new Date().toISOString() })
   });
 }
+async function syncPremium(userId, expiresAt) {
+  await supabaseRequest("premium_users?on_conflict=user_id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({ user_id: userId, expires_at: expiresAt, updated_at: new Date().toISOString() })
+  });
+}
 async function createActivationRequest(session, subscription) {
   const userId = session.metadata?.supabase_user_id || subscription.metadata?.supabase_user_id || session.client_reference_id;
   if (!validUserId(userId)) throw new Error("Invalid Supabase user id in Stripe metadata");
   const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
   if (!subscriptionId) throw new Error("Checkout session has no subscription id");
-  const subscriptionActive = subscription.status === "active" || subscription.status === "trialing";
+  const subscriptionActive = (subscription.status === "active" || subscription.status === "trialing") &&
+    (session.payment_status === "paid" || session.payment_status === "no_payment_required");
   const expiresAt = subscriptionActive && subscription.current_period_end
     ? new Date(subscription.current_period_end * 1000).toISOString()
     : new Date().toISOString();
-  const existing = await supabaseRequest(`premium_access_requests?stripe_subscription_id=eq.${encodeURIComponent(subscriptionId)}&select=id,status`);
+  const existing = await supabaseRequest(`premium_access_requests?stripe_subscription_id=eq.${encodeURIComponent(subscriptionId)}&select=id`);
+  const now = new Date().toISOString();
   if (existing.length) {
     await supabaseRequest(`premium_access_requests?id=eq.${encodeURIComponent(existing[0].id)}`, {
       method: "PATCH", headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ expires_at: expiresAt, updated_at: new Date().toISOString() })
+      body: JSON.stringify({
+        expires_at: expiresAt,
+        status: subscriptionActive ? "approved" : "pending",
+        reviewed_at: subscriptionActive ? now : null,
+        updated_at: now
+      })
     });
-    return;
+  } else {
+    await supabaseRequest("premium_access_requests", {
+      method: "POST", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        user_id: userId,
+        customer_email: session.customer_details?.email || session.customer_email || "",
+        checkout_session_id: session.id,
+        stripe_subscription_id: subscriptionId,
+        paid_at: new Date().toISOString(),
+        expires_at: expiresAt,
+        status: subscriptionActive ? "approved" : "pending",
+        reviewed_at: subscriptionActive ? now : null
+      })
+    });
   }
-  await supabaseRequest("premium_access_requests", {
-    method: "POST", headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({
-      user_id: userId,
-      customer_email: session.customer_details?.email || session.customer_email || "",
-      checkout_session_id: session.id,
-      stripe_subscription_id: subscriptionId,
-      paid_at: new Date().toISOString(),
-      expires_at: expiresAt,
-      status: "pending"
-    })
-  });
+  if (subscriptionActive) await syncPremium(userId, expiresAt);
 }
 async function updateSubscriptionRequest(subscription) {
   const subscriptionId = subscription.id;
@@ -93,18 +109,18 @@ async function updateSubscriptionRequest(subscription) {
     ? new Date(subscription.current_period_end * 1000).toISOString()
     : new Date().toISOString();
   if (!rows.length) return;
+  const now = new Date().toISOString();
   await supabaseRequest(`premium_access_requests?id=eq.${encodeURIComponent(rows[0].id)}`, {
     method: "PATCH", headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({ expires_at: expiresAt, updated_at: new Date().toISOString() })
+    body: JSON.stringify({
+      expires_at: expiresAt,
+      status: active ? "approved" : rows[0].status,
+      reviewed_at: active ? (rows[0].status === "approved" ? undefined : now) : undefined,
+      updated_at: now
+    })
   });
   if (!active) await expirePremium(rows[0].user_id);
-  else if (rows[0].status === "approved") {
-    await supabaseRequest("premium_users?on_conflict=user_id", {
-      method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-      body: JSON.stringify({ user_id: rows[0].user_id, expires_at: expiresAt, updated_at: new Date().toISOString() })
-    });
-  }
+  else await syncPremium(rows[0].user_id, expiresAt);
 }
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
