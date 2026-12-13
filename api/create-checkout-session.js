@@ -56,7 +56,7 @@ module.exports = async function handler(req, res) {
     });
     const session = await stripeResponse.json();
     if (!stripeResponse.ok || !session.url) {
-      console.error("Stripe Checkout session creation failed:", session.error?.type || stripeResponse.status);
+      console.error("Stripe Checkout session creation failed:", JSON.stringify({ status: stripeResponse.status, type: session.error?.type, code: session.error?.code, param: session.error?.param, message: session.error?.message, request_id: session.error?.request_log_url ? undefined : stripeResponse.headers.get("request-id") }));
       return reply(res, 502, { error: "Nie udało się rozpocząć płatności. Spróbuj później." });
     }
     return reply(res, 200, { url: session.url });
