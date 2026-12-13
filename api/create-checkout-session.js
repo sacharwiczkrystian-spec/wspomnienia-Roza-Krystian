@@ -1,7 +1,8 @@
 // Vercel serverless function: create a Stripe Checkout subscription session.
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://khggputlakhupiypybic.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || "sb_publishable_NKmlxY9hjAVDeSD4FEhZhQ_8_AOunOe";
-const STRIPE_PRICE_ID = process.env.STRIPE_PRICE_ID || "price_1UWZrYC074K6xfn90Qn34mCM";
+const STRIPE_MONTHLY_PRICE_ID = process.env.STRIPE_PRICE_ID || "price_1UWZrYC074K6xfn90Qn34mCM";
+const STRIPE_ANNUAL_PRICE_ID = process.env.STRIPE_ANNUAL_PRICE_ID || "";
 const APP_URL = process.env.APP_URL || "https://love-story-nowa.vercel.app";
 
 function reply(res, status, body) {
@@ -33,16 +34,23 @@ module.exports = async function handler(req, res) {
     const account = await authResponse.json();
     if (!account.id || !account.email) return reply(res, 400, { error: "Konto nie ma zweryfikowanego adresu e-mail." });
 
+    const requestedPlan = typeof req.body?.plan === "string" ? req.body.plan : "monthly";
+    if (!["monthly", "annual"].includes(requestedPlan)) return reply(res, 400, { error: "Nieprawidłowy wariant Premium." });
+    const selectedPriceId = requestedPlan === "annual" ? STRIPE_ANNUAL_PRICE_ID : STRIPE_MONTHLY_PRICE_ID;
+    if (!selectedPriceId) return reply(res, 503, { error: requestedPlan === "annual" ? "Plan roczny nie jest jeszcze skonfigurowany." : "Plan miesięczny nie jest jeszcze skonfigurowany." });
+
     const form = new URLSearchParams();
     form.set("mode", "subscription");
-    form.set("line_items[0][price]", STRIPE_PRICE_ID);
+    form.set("line_items[0][price]", selectedPriceId);
     form.set("line_items[0][quantity]", "1");
     form.set("success_url", `${APP_URL}/premium.html?checkout=success&session_id={CHECKOUT_SESSION_ID}`);
     form.set("cancel_url", `${APP_URL}/premium.html?checkout=cancelled`);
     form.set("client_reference_id", account.id);
     form.set("customer_email", account.email);
     form.set("metadata[supabase_user_id]", account.id);
+    form.set("metadata[plan]", requestedPlan);
     form.set("subscription_data[metadata][supabase_user_id]", account.id);
+    form.set("subscription_data[metadata][plan]", requestedPlan);
     form.set("billing_address_collection", "auto");
 
     const stripeResponse = await fetch("https://api.stripe.com/v1/checkout/sessions", {
