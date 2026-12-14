@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8e416f">
+<title>Grupa Wsparcia – LOVE Story</title>
+<meta name="description" content="Grupa Wsparcia LOVE Story – nowa przestrzeń wsparcia jest w trakcie projektowania.">
+<style>
+:root{color-scheme:light;--ink:#30232b;--muted:#756873;--accent:#984b76;--line:#eadfe7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#fbf7f9,#f4edf2);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);display:flex;flex-direction:column}
+header{padding:18px 22px;border-bottom:1px solid var(--line);background:#ffffffc9}
+header a{color:inherit;text-decoration:none;font-weight:800;font-size:19px}
+header em{font-style:normal;color:var(--accent)}
+main{width:min(760px,calc(100% - 32px));margin:auto;padding:54px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:clamp(26px,6vw,52px);box-shadow:0 18px 55px #59334b12;text-align:center}
+.symbol{width:76px;height:76px;border-radius:24px;margin:0 auto 22px;display:grid;place-items:center;background:#f7eaf1;color:var(--accent);font-size:37px}
+.tag{display:inline-block;padding:8px 13px;border-radius:999px;background:#fff2d8;color:#805b20;font-size:13px;font-weight:750}
+h1{font-size:clamp(29px,5vw,43px);line-height:1.13;margin:19px 0 14px;letter-spacing:-1.2px}
+.lead{font-size:17px;line-height:1.75;color:#574953;max-width:590px;margin:0 auto}
+.details{margin:28px auto 0;max-width:560px;text-align:left;background:#fbf8fa;border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.details h2{font-size:16px;margin:0 0 12px}.details ul{margin:0;padding-left:21px;color:#62545e;line-height:1.8}
+.note{font-size:13px;line-height:1.7;color:var(--muted);margin:23px auto 0;max-width:580px}
+.back{display:inline-block;margin-top:27px;color:var(--accent);font-weight:750;text-decoration:none}
+footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header><a href="/">♡ LOVE <em>Story</em></a></header>
+<main>
+<section class="card" aria-labelledby="title">
+<div class="symbol" aria-hidden="true">♡</div>
+<span class="tag">W trakcie projektowania</span>
+<h1 id="title">Grupa Wsparcia LOVE Story</h1>
+<p class="lead">Pracujemy nad nową przestrzenią, w której będzie można znaleźć zrozumienie, porozmawiać z innymi i dołączyć do grup dopasowanych do wieku oraz tematów wsparcia.</p>
+<div class="details">
+<h2>Co przygotowujemy?</h2>
+<ul>
+<li>osobne konto, niezależne od głównego LOVE Story,</li>
+<li>grupy wiekowe i tematyczne,</li>
+<li>możliwość rozmów i wzajemnego wsparcia,</li>
+<li>moderację, zgłaszanie treści i zasady ochrony prywatności.</li>
+</ul>
+</div>
+<p class="note">Grupa nie jest jeszcze dostępna. Rejestracja i dołączanie do grup są wyłączone. Przed uruchomieniem przygotujemy zasady bezpieczeństwa, ochrony danych i odpowiednią moderację. Grupa będzie przestrzenią wzajemnego wsparcia, a nie zamiennikiem pomocy psychologicznej lub medycznej. W bezpośrednim zagrożeniu życia lub zdrowia zadzwoń pod 112.</p>
+<a class="back" href="/">← Wróć do LOVE Story</a>
+</section>
+</main>
+<footer>© <span id="year"></span> LOVE Story</footer>
+<script>document.getElementById("year").textContent=new Date().getFullYear()</script>
+</body>
+</html>
