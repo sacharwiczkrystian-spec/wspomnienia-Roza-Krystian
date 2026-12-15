@@ -1,22 +1,19 @@
-# LOVE Story – Tryb Korporacyjny (Android)
+# LOVE Story — pływające logo Android
 
-Starter aplikacji natywnej dla telefonów Android, w tym Redmi A5.
+Prosta aplikacja Android dla własnego telefonu. Pokazuje niewielką, przesuwaną etykietę „♡ LOVE” nad innymi aplikacjami.
 
-## Stan
-To jest szkielet projektu, nie gotowa aplikacja do instalacji. Strona LOVE Story jest statyczną stroną WWW i sama nie może wyświetlać logo nad innymi aplikacjami. Do tego potrzebna jest osobna aplikacja Android.
+## Funkcje
+- użytkownik sam nadaje uprawnienie „Wyświetlanie nad innymi aplikacjami” w ustawieniach Androida;
+- przycisk „Pokaż logo” uruchamia nakładkę;
+- logo można przesuwać palcem;
+- przycisk „Ukryj logo / wyłącz” zatrzymuje usługę i usuwa logo;
+- stałe powiadomienie Androida informuje, że nakładka jest aktywna;
+- brak śledzenia ekranu, odczytu tekstu, klawiatury, zrzutów ekranu lub interakcji z innymi aplikacjami.
 
-## Plan funkcji
-- aktywacja kodem weryfikowanym przez HTTPS na serwerze (bez kodu wpisanego na stałe w APK);
-- ekran z instrukcją nadania uprawnienia „Wyświetlanie nad innymi aplikacjami”;
-- pływające, przesuwalne logo i małe menu;
-- wyłączenie usługi i cofnięcie uprawnienia;
-- bez śledzenia ekranu, treści innych aplikacji ani przechwytywania wpisywanych danych.
-
-## Ważne przed uruchomieniem
+## Budowanie
 1. Otwórz folder `android-app` w Android Studio.
-2. Skonfiguruj Android SDK i Gradle.
-3. Zaimplementuj endpoint aktywacji po stronie serwera. Aplikacja ma odmawiać aktywacji, dopóki serwer nie potwierdzi kodu.
-4. Ustaw własny, zatwierdzony identyfikator pakietu i podpisz aplikację.
-5. Przetestuj zgodę na nakładkę, powiadomienia, zatrzymywanie usługi i oszczędzanie baterii na Redmi A5.
+2. Zainstaluj Android SDK 35 i JDK zgodne z Android Gradle Plugin 8.9.2.
+3. Uruchom Gradle Sync, a następnie Build > Build APK(s).
+4. Zainstaluj APK na własnym Redmi A5. Przed włączeniem nakładki zapoznaj się z komunikatem systemowym i nadaj uprawnienie tylko jeśli chcesz.
 
-Nie publikuj kodu aktywacyjnego w aplikacji ani w repozytorium. Samo ukrycie kodu w APK nie zabezpiecza go.
+To jest kod źródłowy do zbudowania. Nie jest to jeszcze podpisany ani przetestowany APK. Android może wymagać dodatkowego dostosowania konfiguracji usługi foreground do wersji systemu i zasad sklepu. Nie używaj na cudzych urządzeniach bez ich świadomej zgody.
