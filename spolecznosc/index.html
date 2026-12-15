@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8e416f">
+<meta name="description" content="LOVE Story Społeczność — projekt dwóch oddzielnych przestrzeni wiekowych, z naciskiem na prywatność i bezpieczeństwo.">
+<title>LOVE Story Społeczność</title>
+<style>
+:root{color-scheme:light;--ink:#30232b;--muted:#756873;--accent:#984b76;--line:#eadfe7;--paper:#fff;--bg:#fbf7f9}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 5% 0%,#f7e7ef 0,transparent 34%),radial-gradient(ellipse at 100% 20%,#eee8f7 0,transparent 30%),var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);line-height:1.65}
+a{color:var(--accent);text-underline-offset:3px}.wrap{width:min(1080px,calc(100% - 32px));margin:auto}
+header{position:sticky;top:0;z-index:5;background:#ffffffdf;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:850;letter-spacing:-.7px;color:var(--ink);text-decoration:none}.brand span{color:var(--accent)}
+.navlinks{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;font-weight:700}.navlinks a{text-decoration:none}
+main{padding:42px 0 64px}.hero,.panel,.age-card{background:#ffffffed;border:1px solid var(--line);border-radius:24px;box-shadow:0 16px 48px #59334b0c}
+.hero{padding:clamp(26px,5vw,54px);margin-bottom:20px;position:relative;overflow:hidden}.eyebrow{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;font-weight:850;color:var(--accent)}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.07;letter-spacing:-2px;margin:12px 0}.hero p{max-width:720px;color:#685966;font-size:16px}
+.notice{margin-top:22px;padding:14px 16px;border:1px solid #efd6e2;border-radius:15px;background:#fff8fb;color:#69465a;font-size:13px}
+h2{font-size:25px;line-height:1.2;letter-spacing:-.6px;margin:0 0 10px}.section-intro{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.age-card{padding:24px;display:flex;flex-direction:column;gap:12px}.age-card h2{margin:0}.tag{display:inline-flex;align-self:flex-start;border-radius:999px;padding:5px 10px;background:#f8eaf1;color:#864467;font-size:12px;font-weight:800}.tag.adult{background:#eeeafa;color:#5d4a84}
+.age-card p{color:#655765;margin:0}.age-card ul{padding-left:20px;margin:0;color:#5e5260}.age-card li{margin:5px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:8px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 15px;border-radius:12px;background:var(--accent);color:white;text-decoration:none;font-size:13px;font-weight:800;border:1px solid var(--accent)}.btn.secondary{background:#fff;color:var(--accent)}
+.panel{padding:24px;margin-top:20px}.features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}.feature{padding:16px;border:1px solid var(--line);border-radius:16px;background:#fff}.feature strong{display:block;margin-bottom:5px}.feature p{font-size:13px;color:var(--muted);margin:0}
+.status{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#775b27;background:#fff4d9;border-radius:999px;padding:6px 10px}
+footer{padding:24px 0 34px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.features{grid-template-columns:1fr}.navlinks{gap:10px}main{padding-top:24px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Nawigacja główna">
+<a class="brand" href="/">♡ LOVE <span>Story</span></a>
+<div class="navlinks"><a href="#przestrzenie">Przestrzenie</a><a href="#bezpieczenstwo">Bezpieczeństwo</a><a href="#status">Status projektu</a></div>
+</nav></header>
+<main class="wrap">
+<section class="hero">
+<div class="eyebrow">Nowy moduł społecznościowy</div>
+<h1>LOVE Story<br><span style="color:var(--accent)">Społeczność</span></h1>
+<p>Przyjazna przestrzeń do rozmów, poznawania osób o podobnych zainteresowaniach i wzajemnego wsparcia — zaprojektowana z myślą o prywatności i bezpieczeństwie.</p>
+<div class="notice"><strong>Ważne:</strong> To na razie bezpieczny szkielet i prezentacja projektu. Rejestracja, profile, zdjęcia, serduszka, dopasowania i prywatne wiadomości nie są aktywne. Nie wpisuj tutaj swoich danych.</div>
+</section>
+
+<section id="przestrzenie" aria-labelledby="spaces-title">
+<h2 id="spaces-title">Dwie oddzielne przestrzenie</h2>
+<p class="section-intro">Użytkownicy będą korzystać wyłącznie z przestrzeni odpowiedniej dla swojej kategorii wiekowej. Sam wybór kafelka nie jest weryfikacją wieku ani rejestracją.</p>
+<div class="grid">
+<article class="age-card">
+<span class="tag">13–17 lat</span>
+<h2>Przestrzeń młodzieżowa</h2>
+<p>Życzliwa społeczność rówieśnicza, nastawiona na zainteresowania, rozmowy grupowe i wzajemne wsparcie — bez funkcji randkowych.</p>
+<ul>
+<li>Grupa wsparcia i „Poznaj się”.</li>
+<li>Profile ograniczone do minimum informacji.</li>
+<li>Moderacja treści i zgłoszeń.</li>
+<li>Brak prywatnych rozmów z dorosłymi i brak lokalizacji.</li>
+<li>Brak prywatnych wiadomości 1:1 na etapie startowym.</li>
+</ul>
+<div class="actions"><a class="btn secondary" href="#bezpieczenstwo">Zobacz zasady ochrony</a></div>
+</article>
+<article class="age-card">
+<span class="tag adult">18+</span>
+<h2>Przestrzeń dla dorosłych</h2>
+<p>Oddzielna przestrzeń do poznawania osób, rozmów o zainteresowaniach i korzystania z grup społecznościowych.</p>
+<ul>
+<li>Osobne konto i profil.</li>
+<li>Zdjęcia dopiero po uruchomieniu moderacji.</li>
+<li>Wzajemne zainteresowanie przed ewentualną rozmową.</li>
+<li>Blokowanie i zgłaszanie użytkowników.</li>
+<li>Ustawienia prywatności i widoczności profilu.</li>
+</ul>
+<div class="actions"><a class="btn secondary" href="#status">Zobacz status projektu</a></div>
+</article>
+</div>
+</section>
+
+<section id="bezpieczenstwo" class="panel">
+<h2>Bezpieczeństwo od pierwszego dnia</h2>
+<p class="section-intro">Funkcje społecznościowe pozostaną wyłączone, dopóki kontrola dostępu, moderacja i procedury reagowania nie zostaną wdrożone oraz przetestowane.</p>
+<div class="features">
+<div class="feature"><strong>Oddzielenie kategorii wieku</strong><p>Kontrola po stronie serwera i bazy danych, nie tylko przez ukrywanie elementów strony.</p></div>
+<div class="feature"><strong>Prywatność domyślna</strong><p>Bez publicznych danych kontaktowych, dokładnej lokalizacji i zbędnych danych profilu.</p></div>
+<div class="feature"><strong>Moderacja zdjęć</strong><p>Brak publikacji zdjęć przed wdrożeniem kolejki moderacyjnej i usuwania metadanych EXIF.</p></div>
+<div class="feature"><strong>Zgłoszenia i blokady</strong><p>Prosty mechanizm zgłoszenia, blokady oraz obsługi przez przeszkolonych moderatorów.</p></div>
+<div class="feature"><strong>Ochrona kont</strong><p>Bezpieczne logowanie, ograniczanie prób logowania i brak sekretów w kodzie przeglądarki.</p></div>
+<div class="feature"><strong>Odpowiedzialna moderacja</strong><p>Jasny regulamin, ścieżka eskalacji zagrożeń i możliwość usunięcia konta.</p></div>
+</div>
+</section>
+
+<section id="status" class="panel">
+<span class="status">● Wersja demonstracyjna — funkcje wyłączone</span>
+<h2 style="margin-top:14px">Co będzie dalej?</h2>
+<ol>
+<li>Projekt zasad, prywatności i procedur moderacji.</li>
+<li>Projekt bezpiecznej rejestracji oraz weryfikacji kategorii wieku.</li>
+<li>Backend z regułami dostępu po stronie serwera i testami izolacji.</li>
+<li>Moderacja zgłoszeń i zdjęć.</li>
+<li>Dopiero po niezależnym przeglądzie bezpieczeństwa — stopniowe uruchamianie funkcji.</li>
+</ol>
+<p style="font-size:13px;color:var(--muted)">Grupa wsparcia nie zastępuje profesjonalnej pomocy. W sytuacji bezpośredniego zagrożenia należy skontaktować się z zaufaną osobą dorosłą lub odpowiednimi służbami.</p>
+</section>
+</main>
+<footer class="wrap">© LOVE Story · Społeczność · Projekt w przygotowaniu</footer>
+</body>
+</html>
