@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100b0d">
+<title>LOVE Story — Moje urządzenie</title>
+<style>
+:root{color-scheme:dark;--bg:#100b0d;--panel:#1b1216;--ink:#f8eee2;--muted:#c5b2ae;--line:#60404a;--gold:#e5c47e;--green:#9ed4b4;--red:#ffb6b6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#481728 0,transparent 35%),#100b0d;color:var(--ink);font:15px/1.6 system-ui,sans-serif}
+main{width:min(760px,calc(100% - 28px));margin:6vh auto}.card{background:linear-gradient(145deg,#21151a,#171014);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 18px 50px #0005;margin:16px 0}
+h1,h2{font-family:Georgia,serif;color:var(--gold)}h1{font-size:clamp(30px,5vw,42px);margin:8px 0}h2{font-size:22px;margin:0 0 12px}
+p{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:800}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:#2a1a20;color:var(--ink);font-weight:750;text-decoration:none;cursor:pointer}
+.btn.primary{background:linear-gradient(135deg,#f0d99c,#c59a55);color:#1b1114;border-color:#e9cc8c}.btn:disabled{opacity:.6;cursor:wait}
+.row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row span{color:var(--muted)}.row strong{text-align:right;overflow-wrap:anywhere}
+.status{min-height:24px;color:var(--gold);white-space:pre-wrap}.ok{color:var(--green)}.error{color:var(--red)}.actions{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">LOVE Story · Panel administratora</div>
+  <h1>Moje urządzenie</h1>
+  <p>Podgląd tylko do odczytu dla jednego telefonu Redmi A5. Ta strona nie wysyła poleceń do urządzenia.</p>
+  <section class="card">
+    <div class="actions">
+      <button class="btn primary" id="refresh" type="button">Odśwież dane</button>
+      <a class="btn" href="/admin.html">Wróć do panelu</a>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite">Sprawdzam sesję administratora…</p>
+  </section>
+  <section class="card" id="deviceCard" hidden>
+    <h2>Redmi A5</h2>
+    <div class="row"><span>Status</span><strong id="deviceStatus">—</strong></div>
+    <div class="row"><span>Ostatnia synchronizacja</span><strong id="syncedAt">—</strong></div>
+    <div class="row"><span>Rejestracja MDM</span><strong id="enrolled">—</strong></div>
+    <div class="row"><span>Przypisana polityka</span><strong id="policy">—</strong></div>
+  </section>
+  <section class="card">
+    <p>Zakres tej wersji: odczyt statusu i synchronizacji. Nie ma tu funkcji blokowania, lokalizacji, kasowania danych ani zmiany ustawień telefonu.</p>
+  </section>
+</main>
+<script>
+(async function(){
+  const $ = id => document.getElementById(id);
+  const status = $("status");
+  const button = $("refresh");
+  let client = null;
+  async function ensureClient(){
+    if(client) return client;
+    if(!window.supabase?.createClient){
+      await new Promise((resolve,reject)=>{
+        const s=document.createElement("script");
+        s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0";
+        s.onload=resolve;s.onerror=()=>reject(new Error("Nie udało się uruchomić logowania."));
+        document.head.appendChild(s);
+      });
+    }
+    client=window.supabase.createClient(
+      "https://khggputlakhupiypybic.supabase.co",
+      "sb_publishable_NKmlxY9hjAVDeSD4FEhZhQ_8_AOunOe",
+      {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+    );
+    return client;
+  }
+  function displayDate(value){
+    if(!value) return "Brak danych";
+    const date=new Date(value);
+    return Number.isNaN(date.getTime()) ? "Brak danych" : date.toLocaleString("pl-PL");
+  }
+  async function load(){
+    button.disabled=true;
+    status.className="status";
+    status.textContent="Łączę z LOVE Story i Nomid…";
+    $("deviceCard").hidden=true;
+    try{
+      const sb=await ensureClient();
+      const sessionResult=await sb.auth.getSession();
+      if(sessionResult.error) throw sessionResult.error;
+      const session=sessionResult.data?.session;
+      if(!session?.access_token){
+        window.location.replace("/admin.html");
+        return;
+      }
+      const response=await fetch("/api/nomid/devices",{
+        headers:{Authorization:"Bearer "+session.access_token},
+        cache:"no-store"
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(data.error||"Nie udało się pobrać danych.");
+      if(!data.device){
+        status.textContent=data.message||"Nie znaleziono urządzenia.";
+        status.className="status";
+        return;
+      }
+      $("deviceStatus").textContent=data.device.status||"Nieznany";
+      $("syncedAt").textContent=displayDate(data.device.syncedAt);
+      $("enrolled").textContent=data.device.enrolled?"Tak":"Nie";
+      $("policy").textContent=data.device.policy||"Nie przypisano / brak danych";
+      $("deviceCard").hidden=false;
+      status.textContent=data.message||"Dane zostały odświeżone.";
+      status.className="status ok";
+    }catch(error){
+      status.textContent=error.message||"Wystąpił błąd.";
+      status.className="status error";
+    }finally{
+      button.disabled=false;
+    }
+  }
+  button.addEventListener("click",load);
+  await load();
+})();
+</script>
+</body>
+</html>
