@@ -30,3 +30,9 @@ To jest statyczna strona informacyjna pod adresem `/spolecznosc/`. Nie ma rejest
 
 ## Pliki
 - `index.html` — publiczny, statyczny portal projektu.
+- `chats.html` — interaktywna makieta czatów grupowych oraz koncepcyjnego widoku rozmowy 1:1 wyłącznie dla dorosłych; nie wysyła ani nie zapisuje wiadomości.
+
+## Makiety komunikacji
+- Wiek 13–17: wyłącznie moderowane pokoje grupowe, bez prywatnych rozmów 1:1 i bez funkcji randkowych.
+- Wiek 18+: podgląd grup i koncepcyjnego prywatnego czatu dostępnego dopiero po wzajemnej zgodzie.
+- Obecny interfejs jest demonstracją bez backendu; nie wolno traktować go jako działającego komunikatora.
