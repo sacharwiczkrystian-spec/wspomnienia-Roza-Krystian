@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOVE Story Enterprise — panel administratora</title>
+<style>
+:root{color-scheme:dark;--bg:#101018;--panel:#1a1a26;--muted:#a9a8b8;--line:#343345;--pink:#ef79a5;--white:#f7f5fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:auto;padding:32px 20px 64px}.top{display:flex;align-items:center;gap:14px;margin-bottom:28px}.mark{width:48px;height:48px;border-radius:16px;background:#3a2030;display:grid;place-items:center;color:var(--pink);font-size:25px}.eyebrow{color:var(--pink);font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:700}h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:4px 0}h2{font-size:19px;margin:0 0 14px}.muted{color:var(--muted)}.notice{border:1px solid #73552f;background:#2b241b;border-radius:14px;padding:16px;margin:20px 0 24px}.notice strong{color:#ffd69a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.value{font-size:23px;font-weight:700;margin:5px 0}.status{display:inline-block;border:1px solid #6c5a37;color:#ffd69a;border-radius:999px;padding:3px 9px;font-size:12px}.status.off{border-color:#5a536d;color:#d0c8e5}.steps{padding-left:22px}.steps li{margin:10px 0}.link{color:#ff9cbd}.footer{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;font-size:13px;color:var(--muted)}a{color:#ff9cbd}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="mark">♥</div><div><div class="eyebrow">LOVE Story</div><h1>Enterprise</h1><div class="muted">Panel przygotowania zarządzania Android</div></div></header>
+<div class="notice"><strong>Tryb przygotowania — brak połączenia z Google Android Management API.</strong><br>Ta strona jest makietą panelu. Nie rejestruje telefonów i nie generuje prawdziwych tokenów Android Enterprise. Nie wpisuj tu haseł, kluczy ani danych logowania.</div>
+<section class="grid">
+<div class="card"><div class="muted">Organizacja</div><div class="value">LOVE Story</div><span class="status off">Niepołączona z Android Enterprise</span></div>
+<div class="card"><div class="muted">Usługa zarządzania</div><div class="value">Android Management API</div><span class="status off">Oczekuje na autoryzację Google</span></div>
+<div class="card"><div class="muted">Tokeny rejestracyjne</div><div class="value">0 aktywnych</div><span class="status off">Generowanie wyłączone</span></div>
+<div class="card"><div class="muted">Zarejestrowane urządzenia</div><div class="value">0 urządzeń</div><span class="status off">Brak połączenia</span></div>
+</section>
+<section class="card" style="margin-top:16px"><h2>Plan uruchomienia</h2><ol class="steps">
+<li>Uprawniony administrator potwierdza prawo do zarządzania organizacją i urządzeniami.</li>
+<li>Organizacja uzyskuje dostęp do Android Management API zgodnie z wymaganiami Google.</li>
+<li>Powstaje bezpieczny backend HTTPS — sekrety pozostają wyłącznie na serwerze.</li>
+<li>Backend tworzy i unieważnia prawdziwe tokeny rejestracyjne Google.</li>
+<li>Administrator testuje rejestrację na urządzeniu testowym za zgodą jego właściciela.</li>
+<li>Aplikacja LOVE Story jest wdrażana jako aplikacja zarządzana; pływające logo wymaga osobnej implementacji i zgody Android.</li>
+</ol></section>
+<section class="card" style="margin-top:16px"><h2>Ważne przed rejestracją telefonu</h2><p class="muted">Rejestracja jako urządzenie w pełni zarządzane daje organizacji szerokie możliwości administrowania telefonem i może wymagać przywrócenia ustawień fabrycznych. Nie rejestruj prywatnego telefonu bez świadomej zgody jego właściciela. Najpierw użyj urządzenia testowego.</p></section>
+<div class="footer">Dokumentacja projektu: <a href="./README.md">LOVE Story Enterprise — plan techniczny</a><br>Oficjalna dokumentacja: <a href="https://developers.google.com/android/management/introduction" rel="noopener">Google Android Management API</a></div>
+</main></body></html>
