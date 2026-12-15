@@ -16,6 +16,18 @@ main{width:min(760px,calc(100% - 32px));margin:auto;padding:54px 0}.card{backgro
 h1{font-size:clamp(29px,5vw,43px);line-height:1.13;margin:19px 0 14px;letter-spacing:-1.2px}.lead{font-size:17px;line-height:1.75;color:#574953;max-width:590px;margin:0 auto}
 .details{margin:28px auto 0;max-width:560px;text-align:left;background:#fbf8fa;border:1px solid var(--line);border-radius:18px;padding:20px 22px}.details h2{font-size:16px;margin:0 0 12px}.details ul{margin:0;padding-left:21px;color:#62545e;line-height:1.8}
 .note{font-size:13px;line-height:1.7;color:var(--muted);margin:23px auto 0;max-width:580px}.back{display:inline-block;margin-top:27px;color:var(--accent);font-weight:750;text-decoration:none}footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
+ 
+.login-preview{max-width:560px;margin:26px auto 0;padding:22px;text-align:left;background:#fff8fb;border:1px solid #efcfdd;border-radius:20px}
+.login-preview h2{margin:0 0 5px;color:#a52a6a;font-size:19px}
+.login-preview p{margin:0 0 16px;color:#756873;font-size:13px;line-height:1.6}
+.login-preview label{display:block;margin:12px 0 6px;font-size:12px;font-weight:750;color:#70425a}
+.login-preview input{display:block;width:100%;margin-top:6px;padding:12px 13px;border:1px solid #e8cbd8;border-radius:11px;background:#fff;color:#55434d;font:inherit}
+.login-preview input:disabled{opacity:1;color:#8a7b84;background:#fff}
+.login-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.login-actions button{border:0;border-radius:11px;padding:11px 16px;background:#c65386;color:#fff;font:inherit;font-weight:750}
+.login-actions button.secondary{background:#f3e5ec;color:#884365}
+.login-actions button:disabled{opacity:.55;cursor:not-allowed}
+.login-status{display:block;margin-top:13px;padding:10px 12px;border-radius:10px;background:#fff0d6;color:#805b20;font-size:12px;font-weight:750}
 </style>
 </head>
 <body>
@@ -34,6 +46,14 @@ h1{font-size:clamp(29px,5vw,43px);line-height:1.13;margin:19px 0 14px;letter-spa
 <li>zgłaszanie i blokowanie użytkowników,</li>
 <li>ustawienia prywatności i kontrolę nad widocznością profilu.</li>
 </ul></div>
+<div class="login-preview" aria-label="Podgląd panelu logowania">
+<h2>Panel logowania</h2>
+<p>Tak będzie wyglądać logowanie do osobnego konta Poznaj się, zaprzyjaźnij się.</p>
+<label>Adres e-mail<input type="email" placeholder="Wpisz adres e-mail" disabled></label>
+<label>Hasło<input type="password" placeholder="Wpisz hasło" disabled></label>
+<div class="login-actions"><button type="button" disabled>Zaloguj się</button><button type="button" class="secondary" disabled>Utwórz konto</button></div>
+<span class="login-status">W trakcie projektowania — logowanie i rejestracja są wyłączone.</span>
+</div>
 <p class="note">Projekt nie jest jeszcze dostępny. Rejestracja, dodawanie zdjęć, wysyłanie serduszek i wiadomości są wyłączone. Planowany mechanizm rozmów będzie działał na zasadzie wzajemnego zainteresowania: najpierw obie osoby dadzą sobie serduszko, a dopiero potem odblokuje się możliwość pisania. Zdjęcia będą podlegać zasadom publikacji i moderacji. Przed uruchomieniem przygotujemy zasady bezpieczeństwa i moderację. Użytkownicy niepełnoletni będą korzystać wyłącznie z odpowiednich dla swojego wieku, odrębnych przestrzeni; nie będzie kontaktów między dorosłymi a niepełnoletnimi. Nie publikuj adresu, szkoły, numeru telefonu ani bieżącej lokalizacji.</p>
 <a class="back" href="/">← Wróć do LOVE Story</a>
 </section></main>
