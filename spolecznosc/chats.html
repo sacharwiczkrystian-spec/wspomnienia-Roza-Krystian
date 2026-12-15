@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8e416f">
+<meta name="description" content="Demonstracyjny projekt czatów LOVE Story Społeczność.">
+<title>Czaty — LOVE Story Społeczność</title>
+<style>
+:root{--ink:#30232b;--muted:#796b76;--line:#eadfe7;--paper:#fff;--bg:#faf6f8;--accent:#a34874;--soft:#faeaf1;--lilac:#f0ecf8;--green:#28785c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 4% 0%,#f6e5ed,transparent 34%),var(--bg);font:15px/1.6 Inter,system-ui,sans-serif;color:var(--ink)}button,input{font:inherit}a{color:var(--accent);text-decoration:none}.wrap{width:min(1120px,calc(100% - 28px));margin:auto}
+header{position:sticky;top:0;z-index:5;background:#ffffffdf;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.nav{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:900;font-size:19px;color:var(--ink)}.brand span{color:var(--accent)}.nav a:last-child{font-size:13px;font-weight:800}
+main{padding:30px 0 55px}.intro{padding:24px 0}.eyebrow{text-transform:uppercase;letter-spacing:1.6px;font-size:10px;font-weight:900;color:var(--accent)}h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-1.6px;margin:9px 0}.intro p{max-width:740px;color:var(--muted);margin:0}
+.demo-note{margin:15px 0;padding:13px 15px;border:1px solid #ead8b0;background:#fff8e7;color:#755923;border-radius:14px;font-size:13px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:18px 0}.seg{display:flex;gap:5px;padding:5px;border:1px solid var(--line);border-radius:14px;background:#fff}.seg button,.room-tabs button{border:0;background:transparent;color:var(--muted);font-weight:800;padding:9px 13px;border-radius:10px;cursor:pointer}.seg button.active,.room-tabs button.active{background:var(--soft);color:var(--accent)}
+.age-note{font-size:12px;color:var(--muted);margin-left:auto}
+.chat-shell{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:590px;background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 18px 48px #59334b0c}
+.sidebar{border-right:1px solid var(--line);background:#fffafd;padding:18px}.side-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.side-head strong{font-size:15px}.tiny{font-size:11px;color:var(--muted)}
+.room-list{display:grid;gap:7px}.room{width:100%;text-align:left;display:flex;align-items:center;gap:11px;border:1px solid transparent;background:transparent;padding:11px;border-radius:14px;cursor:pointer;color:var(--ink)}.room:hover{background:#fff}.room.active{background:#faedf3;border-color:#efd9e4}.room-icon{width:39px;height:39px;flex:0 0 39px;border-radius:13px;background:var(--soft);display:grid;place-items:center;color:var(--accent);font-size:19px}.room strong{display:block;font-size:12px}.room small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.chat-main{min-width:0;display:flex;flex-direction:column}.chat-head{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.chat-title{display:flex;align-items:center;gap:11px;min-width:0}.chat-title h2{font-size:16px;margin:0}.chat-title p{font-size:11px;color:var(--muted);margin:2px 0 0}.room-tabs{display:flex;gap:5px;flex-wrap:wrap}.room-tabs button{font-size:11px;padding:7px 10px}
+.messages{flex:1;padding:20px;display:flex;flex-direction:column;gap:15px;background:linear-gradient(#fff,#fffafd)}.day{text-align:center;color:#a08e9b;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.message{display:flex;align-items:flex-end;gap:8px;max-width:min(82%,540px)}.message.mine{align-self:flex-end;flex-direction:row-reverse}.avatar{width:29px;height:29px;flex:0 0 29px;border-radius:50%;background:#f1e7f2;color:#76517c;display:grid;place-items:center;font-size:11px;font-weight:900}.bubble{padding:10px 13px;border:1px solid var(--line);border-radius:15px 15px 15px 4px;background:#fff;font-size:13px;overflow-wrap:anywhere}.mine .bubble{background:#f8eaf1;border-color:#efd6e2;border-radius:15px 15px 4px 15px}.bubble strong{display:block;font-size:10px;color:var(--accent);margin-bottom:3px}.bubble time{display:block;font-size:9px;color:#9a8b96;text-align:right;margin-top:5px}
+.composer{padding:14px 17px;border-top:1px solid var(--line);background:#fff}.composer-row{display:flex;gap:8px}.composer input{min-width:0;flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#faf8fa}.composer button{border:0;border-radius:12px;padding:0 16px;background:#c9bac5;color:white;font-weight:850;cursor:not-allowed}.composer small{display:block;color:var(--muted);font-size:10px;margin-top:7px}
+.safety{margin-top:16px;padding:15px 17px;border:1px solid #dcebe3;background:#f4fbf7;color:#426654;border-radius:15px;font-size:12px}.safety strong{display:block;margin-bottom:3px}
+.private-preview{display:none;margin:0 20px 15px;padding:13px;border:1px solid #dcd5ec;background:#f8f6fc;border-radius:14px;color:#62527c;font-size:12px}.private-preview.visible{display:block}
+footer{padding:20px 0;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:760px){.chat-shell{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:13px}.room-list{grid-template-columns:repeat(2,minmax(0,1fr))}.room{padding:8px}.room-icon{width:34px;height:34px;flex-basis:34px}.age-note{width:100%;margin:0}.chat-head{align-items:flex-start;flex-direction:column}.messages{min-height:350px}.message{max-width:94%}}
+@media(max-width:420px){.room-list{grid-template-columns:1fr 1fr}.room small{font-size:10px}.seg button{padding:8px 9px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="/">♡ LOVE <span>Story</span></a><a href="/spolecznosc/">← Społeczność</a></div></header>
+<main class="wrap">
+<section class="intro"><div class="eyebrow">Projekt interfejsu · wersja demo</div><h1>Rozmowy, które zaczynają się od życzliwości.</h1><p>Podgląd wyglądu czatów grupowych i zasad rozmów w LOVE Story Społeczność. Przełącz widok kategorii i przykładowych pokoi.</p></section>
+<div class="demo-note"><strong>To tylko makieta.</strong> Nie ma tu prawdziwych użytkowników ani połączenia z bazą danych. Wiadomości są przykładowe, a pole wpisywania jest celowo nieaktywne. Nie podawaj żadnych danych osobowych.</div>
+<div class="toolbar"><div class="seg" role="group" aria-label="Wybierz makietę kategorii"><button class="active" type="button" data-age="teen">13–17 lat</button><button type="button" data-age="adult">18+</button></div><span class="age-note" id="ageNote">Widok młodzieżowy · wyłącznie rozmowy grupowe</span></div>
+<section class="chat-shell" aria-label="Podgląd interfejsu czatu">
+<aside class="sidebar"><div class="side-head"><strong id="listTitle">Twoje grupy</strong><span class="tiny">DEMO</span></div><div class="room-list" id="roomList"></div></aside>
+<div class="chat-main">
+<div class="chat-head"><div class="chat-title"><div class="room-icon" id="headIcon">♡</div><div><h2 id="chatName">Grupa wsparcia</h2><p id="chatSubtitle">Życzliwe rozmowy i wzajemna pomoc</p></div></div><div class="room-tabs"><button type="button" class="active" id="groupTab">Grupy</button><button type="button" id="privateTab" hidden>Podgląd rozmowy 1:1</button></div></div>
+<div class="messages" id="messages" aria-live="polite"></div>
+<div class="private-preview" id="privatePreview">W przestrzeni 18+ rozmowa prywatna mogłaby zostać udostępniona dopiero po wzajemnej zgodzie obu dorosłych osób. W tej makiecie nie ma prawdziwego dopasowania ani możliwości wysyłania wiadomości.</div>
+<div class="composer"><div class="composer-row"><input type="text" disabled placeholder="Wysyłanie wiadomości jest wyłączone w wersji demo"><button type="button" disabled>Wyślij</button></div><small>W prawdziwej wersji wysyłanie będzie dostępne dopiero po wdrożeniu kontroli dostępu, blokowania, zgłoszeń i moderacji.</small></div>
+</div></section>
+<div class="safety"><strong>Ochrona użytkowników</strong>W wersji młodzieżowej przewidziane są tylko moderowane pokoje grupowe. Dorośli i osoby niepełnoletnie nie będą widzieć swoich profili ani rozmawiać ze sobą. Każdy przyszły czat będzie miał blokowanie, zgłaszanie i jasne zasady moderacji.</div>
+</main><footer class="wrap">LOVE Story Społeczność · makieta interfejsu · funkcje komunikacji wyłączone</footer>
+<script>
+const data={
+teen:[
+{id:"support",icon:"♡",name:"Grupa wsparcia",sub:"Życzliwe rozmowy i wzajemna pomoc",messages:[["Maja","Dobrze, że jest miejsce, gdzie można spokojnie porozmawiać.","10:12"],["Olek","Możemy też podzielić się pomysłami, co pomaga nam się uczyć i odpoczywać.","10:14"],["Ty","Fajnie, że rozmowa jest życzliwa i bez oceniania.","10:16"]]},
+{id:"meet",icon:"✿",name:"Poznaj się",sub:"Zainteresowania, hobby i wspólne projekty",messages:[["Klara","Jakie książki albo gry polecacie?","11:02"],["Maks","Lubię rysować i robić zdjęcia natury.","11:05"],["Zosia","Może zrobimy wspólną listę pomysłów na weekend?","11:08"]]}
+],
+adult:[
+{id:"support",icon:"♡",name:"Grupa wsparcia",sub:"Rozmowa i wzajemna życzliwość",messages:[["Ania","Dziękuję za spokojną rozmowę i dobre wskazówki.","09:20"],["Marek","Warto pamiętać, że każdy może mieć gorszy dzień.","09:23"]]},
+{id:"meet",icon:"✿",name:"Poznaj się",sub:"Zainteresowania i nowe znajomości",messages:[["Ewa","Kto lubi wycieczki i fotografię?","12:10"],["Paweł","Najchętniej odkrywam małe miejscowości.","12:14"]]},
+{id:"private",icon:"♡",name:"Rozmowa po dopasowaniu",sub:"Przykładowy widok prywatnej rozmowy",messages:[["System","Obie dorosłe osoby wyraziły zgodę na kontakt w tym przykładowym scenariuszu.","13:00"],["Osoba A","Cześć! Miło poznać kogoś o podobnych zainteresowaniach.","13:02"],["Osoba B","Cześć! Chętnie porozmawiam o podróżach i fotografii.","13:04"]]}
+]};
+let age="teen",room="support";
+const $=id=>document.getElementById(id);
+function render(){
+ const rooms=data[age];if(!rooms.some(x=>x.id===room))room=rooms[0].id;
+ $("ageNote").textContent=age==="teen"?"Widok młodzieżowy · wyłącznie rozmowy grupowe":"Widok dla dorosłych · grupy i koncepcyjny podgląd rozmowy po wzajemnej zgodzie";
+ $("listTitle").textContent=age==="teen"?"Twoje grupy":"Twoje rozmowy (demo)";
+ $("roomList").innerHTML=rooms.map(r=>'<button type="button" class="room '+(r.id===room?"active":"")+'" data-room="'+r.id+'"><span class="room-icon">'+r.icon+'</span><span><strong>'+r.name+'</strong><small>'+r.sub+'</small></span></button>').join("");
+ const selected=rooms.find(x=>x.id===room);
+ $("headIcon").textContent=selected.icon;$("chatName").textContent=selected.name;$("chatSubtitle").textContent=selected.sub;
+ $("messages").innerHTML='<div class="day">Przykładowa rozmowa · treści fikcyjne</div>'+selected.messages.map((m,i)=>'<div class="message '+(m[0]==="Ty"?"mine":"")+'"><span class="avatar">'+(m[0]==="Ty"?"TY":m[0].slice(0,1))+'</span><div class="bubble"><strong>'+m[0]+'</strong>'+m[1]+'<time>'+m[2]+'</time></div></div>').join("");
+ const isPrivate=selected.id==="private";
+ $("privateTab").hidden=age!=="adult";$("privateTab").classList.toggle("active",isPrivate);$("groupTab").classList.toggle("active",!isPrivate);
+ $("privatePreview").classList.toggle("visible",isPrivate);
+ document.querySelectorAll(".room").forEach(b=>b.addEventListener("click",()=>{room=b.dataset.room;render()}));
+}
+document.querySelectorAll("[data-age]").forEach(b=>b.addEventListener("click",()=>{age=b.dataset.age;room="support";document.querySelectorAll("[data-age]").forEach(x=>x.classList.toggle("active",x===b));render()}));
+$("groupTab").addEventListener("click",()=>{room="support";render()});
+$("privateTab").addEventListener("click",()=>{if(age==="adult"){room="private";render()}});
+render();
+</script>
+</body></html>
