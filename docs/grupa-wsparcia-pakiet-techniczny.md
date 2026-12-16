@@ -4,6 +4,7 @@
 
 ## Co zawiera pakiet
 - `docs/grupa-wsparcia-schemat-wstepny.sql` — szkic prywatnego modelu danych z domyślnym brakiem dostępu z klienta.
+- `docs/grupa-wsparcia-izolacja-istniejacy-projekt.sql` — dodatkowy, niewykonany szkic jawnego odebrania uprawnień rolom klienckim i ustawienia domyślnych uprawnień w schemacie `support_private` w istniejącym projekcie.
 - `docs/grupa-wsparcia-pakiet-wdrozeniowy.md` — wcześniejsza lista decyzji i warunków odbioru.
 - `docs/grupa-wsparcia-plan-uruchomienia.md` — zakres pierwszego wydania i zasady separacji grup.
 - `panel-moderacji-grupa-wsparcia.html` — statyczny ekran koncepcyjny, niepodłączony do danych ani logowania.
@@ -16,6 +17,12 @@
 5. Zgłaszanie treści, blokowanie kontaktu, kolejka zgłoszeń i rejestr działań moderatorów.
 6. Brak wiadomości prywatnych, profili publicznych, wyszukiwarki uczestników, zdjęć, lokalizacji i załączników w pierwszej wersji.
 7. Jasny komunikat, że grupa nie jest usługą ratunkową, diagnozą ani leczeniem.
+
+## Wariant wykorzystania istniejącego projektu — ograniczenia
+- Osobny schemat `support_private` może ograniczyć przypadkowy dostęp przez Data API, jeśli nie jest wystawiony i nie ma uprawnień dla ról klienckich.
+- To nie daje takiej izolacji jak osobny projekt: nadal wspólne są uprawnienia właścicieli, infrastruktura, kopie zapasowe, logi, limity, awarie i część konfiguracji.
+- Nie wolno zmieniać globalnych ustawień, tabel, funkcji ani uprawnień głównej aplikacji w ramach tego przygotowania.
+- `docs/grupa-wsparcia-izolacja-istniejacy-projekt.sql` to wyłącznie szkic do przeglądu i testowego uruchomienia po zatwierdzeniu. Nie był wykonywany.
 
 ## Ważne właściwości szkicu SQL
 - Tabele znajdują się w schemacie `support_private`, który nie powinien być wystawiony w Data API.
