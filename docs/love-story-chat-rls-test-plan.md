@@ -54,3 +54,24 @@ Nie używać prawdziwych danych nastolatków ani prawdziwych zgód opiekunów w 
 - Procedura zgłoszeń i moderacji musi być gotowa przed pilotem.
 
 Nie przechodzić do produkcji, jeśli choć jeden test negatywny nie przejdzie.
+
+## Dodatkowe testy procesu administratora i grup wiekowych
+
+| Test | Działanie | Oczekiwany wynik |
+|---|---|---|
+| 17 | Zwykły użytkownik wywołuje `admin_list_chat_access_requests` | Odmowa |
+| 18 | Zwykły użytkownik wywołuje `admin_review_chat_access` | Odmowa |
+| 19 | Użytkownik próbuje zmienić status własnego wniosku przez UPDATE | Odmowa |
+| 20 | Użytkownik próbuje samodzielnie wstawić rekord eligibility | Odmowa |
+| 21 | Administrator zatwierdza wniosek bez grupy wiekowej | Odmowa |
+| 22 | Administrator zatwierdza wniosek bez referencji weryfikacji | Odmowa |
+| 23 | Administrator zatwierdza po weryfikacji i wybiera 13–15 | Dostęp zatwierdzony, grupa przypisana przez administratora |
+| 24 | Administrator zmienia grupę z 13–15 na 16–17 | Zmiana audytowana; rozmowy z poprzedniej grupy niedostępne |
+| 25 | Administrator cofa dostęp | eligibility.approved=false; dalszy dostęp do czatu zablokowany |
+| 26 | Osoba spoza admin_users próbuje użyć panelu | RPC odmawia; brak danych wniosków |
+| 27 | Administrator odrzuca wniosek | Status rejected, brak dostępu |
+| 28 | Konto z cofniętym dostępem próbuje ponownie wysłać wiadomość | Odmowa RLS |
+| 29 | Użytkownik próbuje wstawić wniosek innej osoby | Odmowa |
+| 30 | Zwykły użytkownik próbuje czytać dziennik audytowy | Odmowa |
+ 
+Dodatkowo sprawdzić, że `admin_users` jest zarządzane wyłącznie przez zaufany proces właściciela projektu i że nie ma możliwości nadania sobie tej roli przez API klienta.
