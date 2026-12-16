@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Panel moderacji — Grupa Wsparcia LOVE Story</title>
+  <style>
+    :root{color-scheme:light;--ink:#30283b;--muted:#71697c;--line:#eee7f0;--rose:#a94e78;--soft:#fbf5f9;--bg:#f7f5f8}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+    header{background:#fff;border-bottom:1px solid var(--line);padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .brand{font-weight:750;letter-spacing:.02em}.tag{font-size:12px;border:1px solid #e8cbd9;background:#fff7fb;color:#8a3d62;border-radius:999px;padding:5px 10px}
+    main{max-width:1120px;margin:32px auto;padding:0 20px}.intro{margin-bottom:22px}h1{font-size:clamp(25px,4vw,34px);margin:0 0 6px}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted)}
+    .notice{background:#fff;border:1px solid #ead8e2;border-left:4px solid var(--rose);border-radius:12px;padding:16px 18px;margin:20px 0}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;min-height:120px}.card p{margin:6px 0 0;color:var(--muted)}
+    .section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px}
+    .pill{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin:4px 5px 4px 0;font-size:13px}
+    .disabled{opacity:.62}.placeholder{border:1px dashed #d9cfdd;border-radius:10px;padding:18px;color:var(--muted);background:#fcfbfd}
+    ul{padding-left:20px;margin-bottom:0}li{margin:6px 0}
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 16px}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}header{padding:14px 16px}main{margin:22px auto}}
+  </style>
+</head>
+<body>
+<header><div class="brand">♡ LOVE Story <span class="muted">/ Grupa Wsparcia</span></div><span class="tag">Panel moderatora · nieaktywny</span></header>
+<main>
+  <div class="intro">
+    <h1>Panel moderacji</h1>
+    <div class="muted">Narzędzia zespołu odpowiedzialnego za bezpieczeństwo społeczności.</div>
+  </div>
+  <div class="notice">
+    <strong>Panel nie jest jeszcze podłączony do systemu kont ani zgłoszeń.</strong>
+    <p class="muted" style="margin:6px 0 0">Nie ma tu rzeczywistych danych uczestników. Logowanie moderatorów, kolejka zgłoszeń i działania administracyjne pozostają wyłączone do czasu wdrożenia kontroli dostępu po stronie serwera, audytu bezpieczeństwa oraz zatwierdzenia procedur przez dorosłego administratora.</p>
+  </div>
+  <div class="grid">
+    <section class="card"><h2>Kolejka zgłoszeń</h2><p>Docelowo: nowe zgłoszenia, priorytet, status i przypisany moderator.</p></section>
+    <section class="card"><h2>Grupy i członkostwa</h2><p>Docelowo: zatwierdzanie dostępu z zachowaniem ścisłej separacji wiekowej.</p></section>
+    <section class="card"><h2>Działania moderacyjne</h2><p>Docelowo: ukrywanie treści, ograniczanie kont i udokumentowane decyzje.</p></section>
+  </div>
+  <section class="section">
+    <h2>Obszary panelu</h2>
+    <span class="pill">Zgłoszenia</span><span class="pill">Wpisy do oceny</span><span class="pill">Użytkownicy</span><span class="pill">Grupy</span><span class="pill">Historia działań</span><span class="pill">Procedury bezpieczeństwa</span>
+  </section>
+  <section class="section disabled">
+    <h2>Podgląd kolejki zgłoszeń</h2>
+    <div class="placeholder">Kolejka jest niedostępna. Po uruchomieniu dane będą widoczne wyłącznie dla upoważnionych moderatorów po zalogowaniu i sprawdzeniu uprawnień.</div>
+  </section>
+  <section class="section">
+    <h2>Warunki aktywacji</h2>
+    <ul>
+      <li>Oddzielny backend i konta moderatorów; role nadawane wyłącznie po stronie serwera.</li>
+      <li>Wymuszone MFA dla moderatorów i administratorów oraz rejestrowanie działań.</li>
+      <li>Testy RLS i dostępu do danych, także między przedziałami wiekowymi.</li>
+      <li>Zatwierdzony regulamin, polityka prywatności, retencja i procedura reagowania na zagrożenia.</li>
+      <li>Przeszkolony dorosły zespół moderatorów i formalny odbiór przed pilotażem.</li>
+    </ul>
+  </section>
+</main>
+<footer>LOVE Story · Panel przygotowawczy. Nie służy do obsługi prawdziwych zgłoszeń.</footer>
+</body>
+</html>
