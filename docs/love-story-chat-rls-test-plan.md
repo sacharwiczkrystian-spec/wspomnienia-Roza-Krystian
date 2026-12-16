@@ -75,3 +75,20 @@ Nie przechodzić do produkcji, jeśli choć jeden test negatywny nie przejdzie.
 | 30 | Zwykły użytkownik próbuje czytać dziennik audytowy | Odmowa |
  
 Dodatkowo sprawdzić, że `admin_users` jest zarządzane wyłącznie przez zaufany proces właściciela projektu i że nie ma możliwości nadania sobie tej roli przez API klienta.
+
+
+## Testy zaproszeń do znajomych — akceptacja przed czatem
+
+| Test | Działanie | Oczekiwany wynik |
+|---|---|---|
+| 31 | Odbiorca widzi własne zaproszenia ze statusem pending | Dozwolone wyłącznie dla odbiorcy |
+| 32 | Odbiorca akceptuje własne zaproszenie pending | Status zmienia się na accepted |
+| 33 | Odbiorca odrzuca własne zaproszenie pending | Status zmienia się na declined |
+| 34 | Nadawca próbuje zaakceptować zaproszenie wysłane do innej osoby | Odmowa RLS |
+| 35 | Użytkownik próbuje zmienić status zaproszenia, które nie jest pending | Brak zmiany / odmowa |
+| 36 | Użytkownik próbuje otworzyć lub utworzyć czat przed akceptacją | Odmowa przez polityki RLS |
+| 37 | Po zaakceptowaniu zaproszenia obie osoby spełniają warunki dostępu i grupy wiekowej | Rozmowa może zostać utworzona i używana |
+| 38 | Zaproszenie zostaje odrzucone | Rozmowa pozostaje niedostępna |
+| 39 | Użytkownik spoza relacji próbuje odczytać zaproszenie | Brak wierszy / odmowa RLS |
+
+Ważne: istniejąca polityka friend_requests_receiver_update dopuszcza odbiorcy przejście wyłącznie z pending do accepted lub declined. Nie dodawać klientowi prawa do samodzielnej zmiany statusu na accepted poza tym warunkiem.
