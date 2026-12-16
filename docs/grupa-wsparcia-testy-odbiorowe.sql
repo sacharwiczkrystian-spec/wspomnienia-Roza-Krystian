@@ -38,3 +38,22 @@ order by p.proname;
 -- 11. No cross-age-band query, RPC, storage object, or search path leaks records.
 -- 12. Service-role credentials never appear in browser bundles, logs, or responses.
 -- Do not mark the service launch-ready until every test has evidence and sign-off.
+
+
+-- Additional checks for use inside an existing LOVE Story Supabase project.
+-- Expected: no client/service-role schema USAGE, and no object privileges.
+select
+  has_schema_privilege('anon', 'support_private', 'USAGE') as anon_schema_usage,
+  has_schema_privilege('authenticated', 'support_private', 'USAGE') as authenticated_schema_usage,
+  has_schema_privilege('service_role', 'support_private', 'USAGE') as service_role_schema_usage;
+
+select table_name, grantee, privilege_type
+from information_schema.role_table_grants
+where table_schema = 'support_private'
+  and grantee in ('anon','authenticated','service_role','PUBLIC')
+order by table_name, grantee, privilege_type;
+
+-- Manual Dashboard check:
+-- support_private MUST NOT appear in Project Settings / API / Exposed schemas.
+-- Confirm the Data API exposed-schema list has not been broadened to include it.
+-- Do not change the existing public schema or existing LOVE Story grants as part of this work.
