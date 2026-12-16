@@ -110,7 +110,7 @@ language sql
 stable
 security definer
 set search_path = pg_catalog, public, love_story_private
-as $
+as $$
   select
     auth.uid() is not null
     and p_other is not null
@@ -135,7 +135,7 @@ as $
         and peer.guardian_consent_confirmed = true
         and peer.age_band = mine.age_band
     );
-$;
+$$;
 
 -- Kontrola wysyłania/rozpoczynania rozmowy: dodatkowo żadna ze stron nie może blokować drugiej.
 create or replace function love_story_private.can_chat_with(p_other uuid)
@@ -144,14 +144,14 @@ language sql
 stable
 security definer
 set search_path = pg_catalog, public, love_story_private
-as $
+as $$
   select love_story_private.can_view_chat_with(p_other)
     and not exists (
       select 1 from public.chat_blocks b
       where (b.blocker_id = auth.uid() and b.blocked_id = p_other)
          or (b.blocker_id = p_other and b.blocked_id = auth.uid())
     );
-$;
+$$;
 
 revoke all on function love_story_private.can_view_chat_with(uuid) from public, anon;
 grant execute on function love_story_private.can_view_chat_with(uuid) to authenticated;
