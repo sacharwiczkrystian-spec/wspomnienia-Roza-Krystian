@@ -23,7 +23,7 @@ Nie zmieniałem tych tabel ani istniejących polityk. Stare `friend_messages` ni
 - Dostęp jest domyślnie zamknięty: obie osoby muszą mieć zatwierdzony rekord w nieeksponowanym schemacie `love_story_private`.
 - Zatwierdzenie wymaga potwierdzonej grupy wiekowej (13–15 albo 16–17), zatwierdzenia oraz potwierdzonej zgody opiekuna.
 - Rozmówcy muszą należeć do tej samej grupy wiekowej; osoby dorosłe nie są dopuszczane do tego MVP.
-- Blokada w dowolnym kierunku zamyka dalszy odczyt i wysyłanie.
+- Blokada w dowolnym kierunku zamyka możliwość rozpoczęcia rozmowy i wysyłania nowych wiadomości; uczestnicy zachowują dostęp do historii istniejącej rozmowy, aby mogli ją przejrzeć i zgłosić.
 - Tylko tekst, maksymalnie 2000 znaków; bez zdjęć i załączników.
 - Zgłoszenia można wysłać, ale klient nie może ich odczytywać ani modyfikować.
 - Brak funkcji UPDATE/DELETE wiadomości w MVP; retencja i usuwanie kont wymagają osobnego zatwierdzonego procesu.
@@ -47,3 +47,9 @@ Nie zmieniałem tych tabel ani istniejących polityk. Stare `friend_messages` ni
 ## Czego nie zrobiono
 
 Nie uruchomiono SQL, nie dodano tabel do Supabase, nie zmieniono RLS, nie dodano danych uprawnień, nie podłączono interfejsu do prawdziwych wiadomości i nie wdrożono strony na produkcję.
+
+## Zachowanie po blokadzie
+
+- `can_chat_with` sprawdza uprawnienia do rozpoczęcia rozmowy i wysyłania wiadomości; blokada z dowolnej strony odmawia.
+- `can_view_chat_with` sprawdza uprawnienia do odczytu historii; nie ignoruje istniejącej blokady.
+- Blokada nie usuwa automatycznie historii ani zgłoszeń. Polityka retencji i usuwania danych wymaga osobnego procesu.
