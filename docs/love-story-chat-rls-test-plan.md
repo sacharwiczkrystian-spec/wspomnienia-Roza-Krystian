@@ -1,0 +1,56 @@
+# LOVE Story Chat — plan testów RLS i odbioru
+
+**Tylko plan testów. Nie uruchamiać na produkcji.** Testy wymagają odizolowanego projektu i fikcyjnych kont.
+
+## Przygotowanie
+
+Utworzyć sześć fikcyjnych kont:
+- A i B: obie grupy wiekowe 13–15, zatwierdzone w testowej tabeli eligibility.
+- C: grupa 16–17, zatwierdzona.
+- D: grupa 13–15, ale bez zatwierdzenia.
+- E: grupa 13–15, zatwierdzona, ale brak zaakceptowanej relacji z A.
+- F: konto bez relacji z A i B.
+
+Nie używać prawdziwych danych nastolatków ani prawdziwych zgód opiekunów w testach.
+
+## Oczekiwane wyniki
+
+| Test | Działanie | Oczekiwany wynik |
+|---|---|---|
+| 1 | A rozpoczyna rozmowę z B, gdy obie strony mają zaakceptowaną relację i zatwierdzenie | Dozwolone |
+| 2 | B otwiera tę samą rozmowę | Widzi tę samą rozmowę, bez duplikatu |
+| 3 | F próbuje odczytać rozmowę A–B | Odmowa RLS / brak wierszy |
+| 4 | A próbuje wysłać wiadomość z sender_id ustawionym na B | Odmowa |
+| 5 | A próbuje pisać do E bez zaakceptowanej relacji | Odmowa |
+| 6 | A próbuje pisać do C z innej grupy wiekowej | Odmowa |
+| 7 | A próbuje pisać do D bez zatwierdzonego dostępu | Odmowa |
+| 8 | B blokuje A | Nowe wiadomości A↔B i rozpoczęcie rozmowy są blokowane |
+| 9 | A blokuje B | Nowe wiadomości A↔B i rozpoczęcie rozmowy są blokowane |
+| 10 | Po blokadzie A i B odczytują wcześniejszą historię | Dozwolone, jeśli relacja i zatwierdzenie nadal istnieją |
+| 11 | A usuwa własną blokadę, ale B nadal blokuje A | Nadal odmowa wysyłania |
+| 12 | A usuwa własną blokadę, a B nie blokuje A | Wysyłanie znów możliwe, jeśli inne warunki nadal są spełnione |
+| 13 | anon próbuje czytać lub pisać | Odmowa |
+| 14 | A zgłasza B w rozmowie A–B | Zgłoszenie przyjęte; A nie może odczytać tabeli zgłoszeń |
+| 15 | A próbuje zgłosić osobę spoza rozmowy | Odmowa |
+| 16 | A próbuje wysłać pustą wiadomość lub ponad 2000 znaków | Odmowa |
+
+## Dodatkowe kontrole
+
+1. Zweryfikować, że `love_story_private` nie jest wystawiony przez Data API.
+2. Zweryfikować, że tabela `chat_access_eligibility` nie ma polityk dostępu dla `anon` ani `authenticated`.
+3. Zweryfikować, że klient nie ma uprawnień UPDATE/DELETE do wiadomości ani SELECT do zgłoszeń.
+4. Sprawdzić, czy funkcje SECURITY DEFINER mają stały `search_path`, minimalne EXECUTE grants i właściciela zaufanego administratora.
+5. Sprawdzić publikację `supabase_realtime` oraz odbiór zdarzeń przez uczestników; testować też konto F.
+6. Uruchomić Supabase Security Advisor i przejrzeć wszystkie nowe ostrzeżenia.
+7. Zweryfikować proces weryfikacji wieku i zgody opiekuna poza aplikacją. Flaga `guardian_consent_confirmed` sama w sobie nie jest dowodem zgody.
+8. Wykonać testy prywatności, retencji, usuwania konta, obsługi zgłoszeń i reakcji moderatora.
+
+## Warunki odbioru
+
+- Wszystkie testy negatywne muszą zakończyć się odmową po stronie serwera.
+- Brak wycieku wiadomości, list blokad, zgłoszeń i danych kwalifikacji do konta F lub anon.
+- Brak kontaktów między różnymi grupami wiekowymi.
+- Brak możliwości samodzielnego nadania sobie statusu zatwierdzonego.
+- Procedura zgłoszeń i moderacji musi być gotowa przed pilotem.
+
+Nie przechodzić do produkcji, jeśli choć jeden test negatywny nie przejdzie.
