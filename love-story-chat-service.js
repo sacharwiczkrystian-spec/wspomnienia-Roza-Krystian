@@ -121,3 +121,32 @@ export async function reportMessage(supabase,{conversationId,reportedUserId,mess
   });
   if(error) throw error;
 }
+
+
+/** Incoming friend invitations visible only to their recipient via friend_requests RLS. */
+export async function listIncomingFriendRequests(supabase) {
+  const me = await currentUserId(supabase);
+  const { data, error } = await supabase.from("friend_requests")
+    .select("id,from_user,to_user,created_at").eq("to_user", me).eq("status", "pending")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  const senderIds = [...new Set((data ?? []).map(row => row.from_user))];
+  if (!senderIds.length) return [];
+  const { data: profiles, error: profileError } = await supabase.from("profiles")
+    .select("id,full_name,username,avatar_path").in("id", senderIds);
+  if (profileError) throw profileError;
+  const byId = new Map((profiles ?? []).map(profile => [profile.id, profile]));
+  return (data ?? []).map(row => ({id:row.id,userId:row.from_user,createdAt:row.created_at,...(byId.get(row.from_user) ?? {full_name:"Użytkownik LOVE Story"})}));
+}
+
+/** Only the recipient may transition their own pending invitation. RLS remains authoritative. */
+export async function respondToFriendRequest(supabase, requestId, decision) {
+  const me = await currentUserId(supabase);
+  if (!requestId || !["accepted", "declined"].includes(decision)) throw new Error("Nieprawidłowa odpowiedź na zaproszenie.");
+  const { data, error } = await supabase.from("friend_requests").update({status:decision})
+    .eq("id",requestId).eq("to_user",me).eq("status","pending")
+    .select("id,status,from_user,to_user").maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error("To zaproszenie nie jest już dostępne. Odśwież listę.");
+  return data;
+}
