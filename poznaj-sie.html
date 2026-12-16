@@ -1,62 +1,87 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#8e416f">
 <title>Poznaj się, zaprzyjaźnij się – LOVE Story</title>
-<meta name="description" content="Poznaj się, zaprzyjaźnij się – projekt nowej przestrzeni znajomości w LOVE Story.">
+<meta name="description" content="Testowy podgląd modułu Poznaj się w LOVE Story. Wyłącznie fikcyjne dane demonstracyjne.">
 <style>
-:root{color-scheme:light;--ink:#30232b;--muted:#756873;--accent:#984b76;--line:#eadfe7}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#fbf7f9,#f4edf2);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);display:flex;flex-direction:column}
-header{padding:18px 22px;border-bottom:1px solid var(--line);background:#ffffffc9}header a{color:inherit;text-decoration:none;font-weight:800;font-size:19px}header em{font-style:normal;color:var(--accent)}
-main{width:min(760px,calc(100% - 32px));margin:auto;padding:54px 0}.card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:clamp(26px,6vw,52px);box-shadow:0 18px 55px #59334b12;text-align:center}
-.symbol{width:76px;height:76px;border-radius:24px;margin:0 auto 22px;display:grid;place-items:center;background:#f7eaf1;color:var(--accent);font-size:37px}
-.tag{display:inline-block;padding:8px 13px;border-radius:999px;background:#fff2d8;color:#805b20;font-size:13px;font-weight:750}
-h1{font-size:clamp(29px,5vw,43px);line-height:1.13;margin:19px 0 14px;letter-spacing:-1.2px}.lead{font-size:17px;line-height:1.75;color:#574953;max-width:590px;margin:0 auto}
-.details{margin:28px auto 0;max-width:560px;text-align:left;background:#fbf8fa;border:1px solid var(--line);border-radius:18px;padding:20px 22px}.details h2{font-size:16px;margin:0 0 12px}.details ul{margin:0;padding-left:21px;color:#62545e;line-height:1.8}
-.note{font-size:13px;line-height:1.7;color:var(--muted);margin:23px auto 0;max-width:580px}.back{display:inline-block;margin-top:27px;color:var(--accent);font-weight:750;text-decoration:none}footer{text-align:center;padding:20px;color:var(--muted);font-size:12px}
- 
-.login-preview{max-width:560px;margin:26px auto 0;padding:22px;text-align:left;background:#fff8fb;border:1px solid #efcfdd;border-radius:20px}
-.login-preview h2{margin:0 0 5px;color:#a52a6a;font-size:19px}
-.login-preview p{margin:0 0 16px;color:#756873;font-size:13px;line-height:1.6}
-.login-preview label{display:block;margin:12px 0 6px;font-size:12px;font-weight:750;color:#70425a}
-.login-preview input{display:block;width:100%;margin-top:6px;padding:12px 13px;border:1px solid #e8cbd8;border-radius:11px;background:#fff;color:#55434d;font:inherit}
-.login-preview input:disabled{opacity:1;color:#8a7b84;background:#fff}
-.login-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
-.login-actions button{border:0;border-radius:11px;padding:11px 16px;background:#c65386;color:#fff;font:inherit;font-weight:750}
-.login-actions button.secondary{background:#f3e5ec;color:#884365}
-.login-actions button:disabled{opacity:.55;cursor:not-allowed}
-.login-status{display:block;margin-top:13px;padding:10px 12px;border-radius:10px;background:#fff0d6;color:#805b20;font-size:12px;font-weight:750}
+:root{color-scheme:light;--ink:#30232b;--muted:#756873;--accent:#984b76;--line:#eadfe7;--soft:#f8edf3}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#fbf7f9,#f4edf2);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{padding:16px 22px;border-bottom:1px solid var(--line);background:#ffffffd9}header a{color:inherit;text-decoration:none;font-weight:850;font-size:19px}header em{font-style:normal;color:var(--accent)}
+main{width:min(980px,calc(100% - 28px));margin:28px auto 55px}
+.hero,.panel{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 40px #59334b0c}
+.hero{padding:clamp(22px,4vw,38px);margin-bottom:18px}.tag{display:inline-block;padding:7px 12px;border-radius:999px;background:#fff0d6;color:#805b20;font-size:12px;font-weight:850}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.12;letter-spacing:-1px;margin:14px 0 10px}.lead{color:#64545f;line-height:1.7;max-width:760px;margin:0}
+.warning{margin-top:18px;padding:13px 15px;border-radius:14px;background:#fff7e8;border:1px solid #f0dfb8;color:#765a28;font-size:13px;line-height:1.6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab,button{font:inherit;cursor:pointer}.tab{border:1px solid var(--line);background:#fff;padding:10px 14px;border-radius:12px;color:#684e60;font-size:13px;font-weight:800}.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:white}
+.panel{padding:clamp(18px,3vw,28px)}.hidden{display:none!important}.sub{color:var(--muted);font-size:13px;line-height:1.6}
+.profile{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center}.avatar{height:150px;border-radius:20px;background:linear-gradient(145deg,#f6dce8,#e8dff2);display:grid;place-items:center;font-size:58px;color:#995879}
+.profile h2{margin:0 0 5px;font-size:23px}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0}.chip{padding:6px 10px;border-radius:999px;background:var(--soft);color:#83536e;font-size:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.btn{border:1px solid var(--line);background:#fff;color:#5f4b58;border-radius:11px;padding:10px 14px;font-weight:800;font-size:13px}.btn.primary{background:#a94e78;color:#fff;border-color:#a94e78}.btn.warn{background:#fff6e8;color:#805b20;border-color:#efdfbc}
+.status{margin-top:14px;min-height:24px;color:#78566a;font-size:13px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.item{border:1px solid var(--line);border-radius:15px;padding:16px;background:#fff}.item strong{display:block;margin-bottom:5px}.item small{color:var(--muted);line-height:1.5}
+.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);vertical-align:top}.table th{color:#765e6e}.foot{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}.back{color:var(--accent);font-weight:800;text-decoration:none}
+@media(max-width:600px){.profile{grid-template-columns:1fr}.avatar{height:115px}.table{font-size:12px}.table th,.table td{padding:9px 5px}}
 </style>
 </head>
 <body>
 <header><a href="/">♡ LOVE <em>Story</em></a></header>
-<main><section class="card" aria-labelledby="title">
-<div class="symbol" aria-hidden="true">♡</div>
-<span class="tag">W trakcie projektowania</span>
-<h1 id="title">Poznaj się, zaprzyjaźnij się</h1>
-<p class="lead">Przygotowujemy przestrzeń do nawiązywania nowych znajomości, rozmów o wspólnych zainteresowaniach i budowania życzliwych relacji.</p>
-<div class="details"><h2>Co planujemy?</h2><ul>
-<li>sekcję działającą w ramach LOVE Story, z dostępem z głównej nawigacji,</li>
-<li>dodawanie zdjęć do profilu — z kontrolą widoczności i moderacją,</li>
-<li>wysyłanie serduszek osobom, które chcesz lepiej poznać,</li>
-<li>możliwość rozpoczęcia prywatnej rozmowy dopiero wtedy, gdy obie osoby dadzą sobie serduszko,</li>
-<li>bezpieczne, moderowane rozmowy i możliwość zakończenia kontaktu w dowolnym momencie,</li>
-<li>zgłaszanie i blokowanie użytkowników,</li>
-<li>ustawienia prywatności i kontrolę nad widocznością profilu.</li>
-</ul></div>
-<div class="login-preview" aria-label="Podgląd panelu logowania">
-<h2>Panel logowania</h2>
-<p>Docelowo do tej sekcji będzie prowadzić konto LOVE Story — bez tworzenia drugiego, osobnego serwisu.</p>
-<label>Adres e-mail<input type="email" placeholder="Wpisz adres e-mail" disabled></label>
-<label>Hasło<input type="password" placeholder="Wpisz hasło" disabled></label>
-<div class="login-actions"><button type="button" disabled>Zaloguj się</button><button type="button" class="secondary" disabled>Utwórz konto</button></div>
-<span class="login-status">W trakcie projektowania — logowanie i rejestracja są wyłączone.</span>
+<main>
+<section class="hero">
+<span class="tag">DEMO TESTOWE • FIKCYJNE DANE</span>
+<h1>Poznaj się, zaprzyjaźnij się</h1>
+<p class="lead">Podgląd modułu wewnątrz LOVE Story. Możesz sprawdzić przełączanie widoków, demonstracyjne serduszko oraz zgłoszenie przykładowego profilu. Nic nie jest wysyłane do innych osób ani zapisywane na serwerze.</p>
+<div class="warning"><strong>To nie jest prawdziwy serwis społecznościowy.</strong> Profile są wymyślone. Nie ma rejestracji, prawdziwych użytkowników, dopasowań, wiadomości, przesyłania zdjęć ani trwałego zapisu. Nie wpisuj tu swoich danych.</div>
+</section>
+<nav class="tabs" aria-label="Widoki modułu">
+<button class="tab" data-tab="discover" aria-selected="true">Odkrywaj (demo)</button>
+<button class="tab" data-tab="matches" aria-selected="false">Serduszka (demo)</button>
+<button class="tab" data-tab="safety" aria-selected="false">Bezpieczeństwo</button>
+<button class="tab" data-tab="moderation" aria-selected="false">Panel moderacji (demo)</button>
+</nav>
+<section id="discover" class="panel">
+<div class="profile">
+<div class="avatar" aria-hidden="true">✿</div>
+<div><span class="tag">PRZYKŁADOWY PROFIL 1/3</span><h2 id="profileName">Profil demonstracyjny A</h2><p class="sub" id="profileBio">Lubi planszówki, rysowanie i spokojne spacery w ciągu dnia.</p><div class="chips" id="profileTags"><span class="chip">planszówki</span><span class="chip">rysowanie</span><span class="chip">muzyka</span></div>
+<div class="actions"><button class="btn primary" id="likeBtn">♡ Wyślij serduszko (demo)</button><button class="btn" id="skipBtn">Pomiń</button><button class="btn warn" id="reportBtn">Zgłoś przykład</button></div><div class="status" id="discoverStatus" role="status" aria-live="polite"></div></div>
 </div>
-<p class="note">Projekt nie jest jeszcze dostępny. Rejestracja, dodawanie zdjęć, wysyłanie serduszek i wiadomości są wyłączone. „Poznaj się” będzie częścią LOVE Story, a nie osobną stroną ani osobnym serwisem. Planowany mechanizm rozmów będzie działał na zasadzie wzajemnego zainteresowania: najpierw obie osoby dadzą sobie serduszko, a dopiero potem odblokuje się możliwość pisania. Zdjęcia będą podlegać zasadom publikacji i moderacji. Przed uruchomieniem przygotujemy zasady bezpieczeństwa i moderację. Użytkownicy niepełnoletni będą korzystać wyłącznie z odpowiednich dla swojego wieku, odrębnych przestrzeni; nie będzie kontaktów między dorosłymi a niepełnoletnimi. Nie publikuj adresu, szkoły, numeru telefonu ani bieżącej lokalizacji.</p>
-<a class="back" href="/">← Wróć do LOVE Story</a>
-</section></main>
-<footer>© <span id="year"></span> LOVE Story</footer>
-<script>document.getElementById("year").textContent=new Date().getFullYear()</script>
+</section>
+<section id="matches" class="panel hidden">
+<h2>Twoje serduszka demonstracyjne</h2><p class="sub">Poniżej zobaczysz wyłącznie lokalny wynik kliknięć w tej karcie. To nie jest dopasowanie z prawdziwą osobą.</p>
+<div id="likesList" class="grid"><div class="item"><strong>Jeszcze brak serduszek</strong><small>Wróć do zakładki „Odkrywaj” i wypróbuj przycisk.</small></div></div>
+<div class="warning">Prywatne wiadomości są wyłączone. Wzajemne zainteresowanie samo w sobie nie wystarcza do bezpiecznego uruchomienia rozmów.</div>
+</section>
+<section id="safety" class="panel hidden">
+<h2>Zasady bezpieczeństwa</h2><div class="grid" style="margin-top:14px">
+<div class="item"><strong>Minimum danych</strong><small>Nie pokazujemy szkoły, adresu, telefonu ani dokładnej lokalizacji.</small></div>
+<div class="item"><strong>Blokowanie i zgłaszanie</strong><small>W prawdziwej wersji zgłoszenia muszą trafiać do przeszkolonej moderacji.</small></div>
+<div class="item"><strong>Ochrona wieku</strong><small>Przed pilotażem trzeba zaprojektować skuteczne rozdzielenie grup wiekowych i wykluczyć kontakt dorosłych z nieletnimi.</small></div>
+<div class="item"><strong>Zdjęcia i wiadomości</strong><small>Pozostają wyłączone do czasu wdrożenia i sprawdzenia moderacji oraz procedur ochrony uczestników.</small></div>
+</div>
+</section>
+<section id="moderation" class="panel hidden">
+<h2>Panel moderacji — demonstracja</h2><p class="sub">Fikcyjna kolejka zgłoszeń. Przyciski zmieniają wyłącznie stan widoku w tej karcie; nie blokują żadnego konta.</p>
+<div style="overflow:auto;margin-top:12px"><table class="table"><thead><tr><th>Zgłoszenie</th><th>Powód</th><th>Status</th><th>Akcja demo</th></tr></thead><tbody id="reportRows"><tr><td>DEMO-001</td><td>Przykładowa treść do sprawdzenia</td><td id="reportState">Oczekuje</td><td><button class="btn" id="reviewBtn">Oznacz jako sprawdzone</button></td></tr></tbody></table></div>
+<div class="warning">Prawdziwy panel wymaga indywidualnych kont moderatorów, MFA, ograniczonych uprawnień, dziennika audytowego i zatwierdzonej procedury reagowania.</div>
+</section>
+<p class="foot"><a class="back" href="/">← Wróć do LOVE Story</a> · © <span id="year"></span> LOVE Story</p>
+</main>
+<script>
+const profiles=[
+{name:"Profil demonstracyjny A",bio:"Lubi planszówki, rysowanie i spokojne spacery w ciągu dnia.",tags:["planszówki","rysowanie","muzyka"]},
+{name:"Profil demonstracyjny B",bio:"Interesuje się astronomią, książkami i fotografią przyrody.",tags:["kosmos","książki","przyroda"]},
+{name:"Profil demonstracyjny C",bio:"Lubi gotować proste potrawy, układać puzzle i poznawać nowe hobby.",tags:["gotowanie","puzzle","hobby"]}
+];
+let index=0;const liked=[];let reportStatus="Oczekuje";
+const $=id=>document.getElementById(id);
+function renderProfile(){const p=profiles[index];$("profileName").textContent=p.name;$("profileBio").textContent=p.bio;$("profileTags").innerHTML=p.tags.map(t=>'<span class="chip">'+t+'</span>').join("");$("discoverStatus").textContent="";}
+function renderLikes(){const root=$("likesList");if(!liked.length){root.innerHTML='<div class="item"><strong>Jeszcze brak serduszek</strong><small>Wróć do zakładki „Odkrywaj” i wypróbuj przycisk.</small></div>';return;}root.innerHTML=liked.map(n=>'<div class="item"><strong>♡ '+n+'</strong><small>Demonstracyjne kliknięcie — bez prawdziwego dopasowania.</small></div>').join("");}
+function next(){index=(index+1)%profiles.length;renderProfile();}
+document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b===btn)));document.querySelectorAll("main>section.panel").forEach(s=>s.classList.toggle("hidden",s.id!==btn.dataset.tab));}));
+$("likeBtn").addEventListener("click",()=>{const name=profiles[index].name;if(!liked.includes(name))liked.push(name);$("discoverStatus").textContent="Dodano serduszko demonstracyjne. Nie wysłano go do nikogo.";renderLikes();next();});
+$("skipBtn").addEventListener("click",()=>{next();$("discoverStatus").textContent="Pokazano kolejny fikcyjny profil.";});
+$("reportBtn").addEventListener("click",()=>{$("discoverStatus").textContent="Dodano przykładowe zgłoszenie do lokalnej demonstracji. Nikt nie został zgłoszony.";reportStatus="Nowe zgłoszenie demo";$("reportState").textContent=reportStatus;});
+$("reviewBtn").addEventListener("click",()=>{$("reportState").textContent="Sprawdzone (demo)";$("reviewBtn").disabled=true;$("reviewBtn").textContent="Gotowe";});
+$("year").textContent=new Date().getFullYear();renderProfile();
+</script>
 </body></html>
