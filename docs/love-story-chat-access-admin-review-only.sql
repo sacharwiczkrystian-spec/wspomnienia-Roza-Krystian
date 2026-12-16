@@ -114,14 +114,14 @@ begin
   if v_actor is null or not love_story_private.is_chat_admin() then
     raise exception 'admin only';
   end if;
-  if p_action not in ('approved','rejected','revoked') then
+  if p_action is null or p_action not in ('approved','rejected','revoked') then
     raise exception 'invalid action';
   end if;
   if not exists (select 1 from public.chat_access_requests r where r.user_id = p_user_id) then
     raise exception 'request not found';
   end if;
   if p_action = 'approved' then
-    if p_age_band not in ('13_15','16_17') then raise exception 'valid age band required'; end if;
+    if p_age_band is null or p_age_band not in ('13_15','16_17') then raise exception 'valid age band required'; end if;
     if length(trim(coalesce(p_consent_reference,''))) < 4 then
       raise exception 'verified consent reference required';
     end if;
