@@ -92,3 +92,16 @@ Dodatkowo sprawdzić, że `admin_users` jest zarządzane wyłącznie przez zaufa
 | 39 | Użytkownik spoza relacji próbuje odczytać zaproszenie | Brak wierszy / odmowa RLS |
 
 Ważne: istniejąca polityka friend_requests_receiver_update dopuszcza odbiorcy przejście wyłącznie z pending do accepted lub declined. Nie dodawać klientowi prawa do samodzielnej zmiany statusu na accepted poza tym warunkiem.
+
+
+### Dodatkowe testy uprawnień do akceptacji zaproszeń
+
+| Test | Działanie | Oczekiwany wynik |
+|---|---|---|
+| 40 | Odbiorca próbuje zmienić from_user, to_user, id lub daty zaproszenia | Odmowa z powodu braku uprawnienia kolumnowego |
+| 41 | anon próbuje odczytać, dodać lub zmienić zaproszenie | Odmowa |
+| 42 | Odbiorca zmienia wyłącznie status pending na accepted | Dozwolone |
+| 43 | Odbiorca zmienia wyłącznie status pending na declined | Dozwolone |
+| 44 | Odbiorca próbuje ponownie zmienić status po zakończeniu zaproszenia | Brak zmiany / odmowa |
+
+Przed wdrożeniem sprawdzić, czy żaden inny ekran portalu nie polega na aktualizacji innych kolumn tabeli friend_requests.
