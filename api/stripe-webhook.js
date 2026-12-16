@@ -1,8 +1,8 @@
 // Vercel serverless function: verify Stripe webhooks and queue manual Premium activation.
-const crypto = require("crypto");
+import crypto from "node:crypto";
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://khggputlakhupiypybic.supabase.co";
 
-module.exports.config = { api: { bodyParser: false } };
+export const config = { api: { bodyParser: false } };
 
 function reply(res, status, body) {
   res.status(status).setHeader("Content-Type", "application/json; charset=utf-8");
@@ -122,7 +122,7 @@ async function updateSubscriptionRequest(subscription) {
   if (!active) await expirePremium(rows[0].user_id);
   else await syncPremium(rows[0].user_id, expiresAt);
 }
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return reply(res, 405, { error: "Method not allowed" });
