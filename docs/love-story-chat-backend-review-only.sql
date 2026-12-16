@@ -102,20 +102,21 @@ grant insert on public.chat_reports to authenticated;
 
 -- Funkcja prywatna: pozwala pisać tylko wtedy, gdy istnieje zaakceptowana relacja,
 -- obie osoby mają zatwierdzony dostęp, należą do tej samej grupy wiekowej i nie ma blokady.
-create or replace function love_story_private.can_chat_with(p_other uuid)
+-- Kontrola odczytu historii: zaakceptowana znajomość i zatwierdzona zgodność grupy,
+-- ale blokada nie odbiera dostępu do wcześniejszej historii ani do zgłoszenia.
+create or replace function love_story_private.can_view_chat_with(p_other uuid)
 returns boolean
 language sql
 stable
 security definer
 set search_path = pg_catalog, public, love_story_private
-as $$
+as $
   select
     auth.uid() is not null
     and p_other is not null
     and auth.uid() <> p_other
     and exists (
-      select 1
-      from public.friend_requests fr
+      select 1 from public.friend_requests fr
       where fr.status = 'accepted'
         and (
           (fr.from_user = auth.uid() and fr.to_user = p_other)
@@ -125,8 +126,7 @@ as $$
     and exists (
       select 1
       from love_story_private.chat_access_eligibility mine
-      join love_story_private.chat_access_eligibility peer
-        on peer.user_id = p_other
+      join love_story_private.chat_access_eligibility peer on peer.user_id = p_other
       where mine.user_id = auth.uid()
         and mine.approved = true
         and mine.guardian_consent_confirmed = true
@@ -134,14 +134,27 @@ as $$
         and peer.approved = true
         and peer.guardian_consent_confirmed = true
         and peer.age_band = mine.age_band
-    )
+    );
+$;
+
+-- Kontrola wysyłania/rozpoczynania rozmowy: dodatkowo żadna ze stron nie może blokować drugiej.
+create or replace function love_story_private.can_chat_with(p_other uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public, love_story_private
+as $
+  select love_story_private.can_view_chat_with(p_other)
     and not exists (
-      select 1
-      from public.chat_blocks b
+      select 1 from public.chat_blocks b
       where (b.blocker_id = auth.uid() and b.blocked_id = p_other)
          or (b.blocker_id = p_other and b.blocked_id = auth.uid())
     );
-$$;
+$;
+
+revoke all on function love_story_private.can_view_chat_with(uuid) from public, anon;
+grant execute on function love_story_private.can_view_chat_with(uuid) to authenticated;
 
 -- Pomocnicza kontrola raportu: umożliwia zgłoszenie także po zablokowaniu rozmówcy,
 -- ale wyłącznie w rozmowie, której zgłaszający jest uczestnikiem.
@@ -186,9 +199,9 @@ grant execute on function love_story_private.can_report_chat(uuid, uuid, uuid) t
 create policy chat_conversations_read_participant
   on public.chat_conversations for select to authenticated
   using (
-    ((select auth.uid()) = user_low and love_story_private.can_chat_with(user_high))
+    ((select auth.uid()) = user_low and love_story_private.can_view_chat_with(user_high))
     or
-    ((select auth.uid()) = user_high and love_story_private.can_chat_with(user_low))
+    ((select auth.uid()) = user_high and love_story_private.can_view_chat_with(user_low))
   );
 
 create policy chat_conversations_create_accepted_friends
@@ -207,9 +220,9 @@ create policy chat_messages_read_participant
       from public.chat_conversations c
       where c.id = chat_messages.conversation_id
         and (
-          (c.user_low = (select auth.uid()) and love_story_private.can_chat_with(c.user_high))
+          (c.user_low = (select auth.uid()) and love_story_private.can_view_chat_with(c.user_high))
           or
-          (c.user_high = (select auth.uid()) and love_story_private.can_chat_with(c.user_low))
+          (c.user_high = (select auth.uid()) and love_story_private.can_view_chat_with(c.user_low))
         )
     )
   );
