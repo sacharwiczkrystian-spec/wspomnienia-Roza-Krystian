@@ -55,3 +55,10 @@ Keep PR #24 in Draft. Do not merge, apply the SQL to production, publish the cha
 7. Adult owner gives the explicit production go-live approval.
 
 **Outcome:** preflight audit completed; production launch is not approved by this technical read-only review.
+
+
+## Uzupełnienie: uprawnienia do akceptacji zaproszeń
+
+Read-only kontrola `information_schema.column_privileges` wykazała, że role `authenticated` i `anon` mają obecnie uprawnienie UPDATE do wszystkich kolumn `public.friend_requests`. Polityka RLS odbiorcy ogranicza wiersz do własnego zaproszenia w stanie `pending`, ale nie ogranicza zmienianych kolumn. Odbiorca mógłby więc próbować zmienić również `from_user`, zachowując własne `to_user` i ustawiając status `accepted`. To może sfałszować zaakceptowaną relację.
+
+Dodano review-only SQL `docs/love-story-friend-request-acceptance-hardening-review-only.sql`, który usuwa uprawnienia anon i ogranicza UPDATE authenticated do kolumny `status`. Nie zastosowano tej zmiany na żywej bazie. Przed wdrożeniem należy sprawdzić, czy inne ekrany portalu nie aktualizują pozostałych kolumn oraz przetestować scenariusze w staging.
