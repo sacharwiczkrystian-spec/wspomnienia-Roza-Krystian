@@ -43,7 +43,7 @@ h1{font-size:clamp(28px,5vw,42px);line-height:1.12;letter-spacing:-1px;margin:14
 <div class="profile">
 <div class="avatar" aria-hidden="true">✿</div>
 <div><span class="tag">PRZYKŁADOWY PROFIL 1/3</span><h2 id="profileName">Profil demonstracyjny A</h2><p class="sub" id="profileBio">Lubi planszówki, rysowanie i spokojne spacery w ciągu dnia.</p><div class="chips" id="profileTags"><span class="chip">planszówki</span><span class="chip">rysowanie</span><span class="chip">muzyka</span></div>
-<div class="actions"><button class="btn primary" id="likeBtn">♡ Wyślij serduszko (demo)</button><button class="btn" id="skipBtn">Pomiń</button><button class="btn warn" id="reportBtn">Zgłoś przykład</button></div><div class="status" id="discoverStatus" role="status" aria-live="polite"></div></div>
+<div class="sub" id="profileProgress" aria-live="polite">Profil 1 z 3</div><div class="actions"><button class="btn primary" id="likeBtn">♡ Wyślij serduszko (demo)</button><button class="btn" id="skipBtn">Pomiń</button><button class="btn warn" id="reportBtn">Zgłoś przykład</button></div><div class="actions"><button class="btn" id="resetBtn">Wyczyść demonstrację</button></div><div class="status" id="discoverStatus" role="status" aria-live="polite"></div></div>
 </div>
 </section>
 <section id="matches" class="panel hidden">
@@ -74,14 +74,15 @@ const profiles=[
 ];
 let index=0;const liked=[];let reportStatus="Oczekuje";
 const $=id=>document.getElementById(id);
-function renderProfile(){const p=profiles[index];$("profileName").textContent=p.name;$("profileBio").textContent=p.bio;$("profileTags").innerHTML=p.tags.map(t=>'<span class="chip">'+t+'</span>').join("");$("discoverStatus").textContent="";}
+function renderProfile(){const p=profiles[index];$("profileName").textContent=p.name;$("profileBio").textContent=p.bio;$("profileTags").innerHTML=p.tags.map(t=>'<span class="chip">'+t+'</span>').join("");$("profileProgress").textContent="Profil "+(index+1)+" z "+profiles.length+" · tylko przykładowe dane";}
 function renderLikes(){const root=$("likesList");if(!liked.length){root.innerHTML='<div class="item"><strong>Jeszcze brak serduszek</strong><small>Wróć do zakładki „Odkrywaj” i wypróbuj przycisk.</small></div>';return;}root.innerHTML=liked.map(n=>'<div class="item"><strong>♡ '+n+'</strong><small>Demonstracyjne kliknięcie — bez prawdziwego dopasowania.</small></div>').join("");}
 function next(){index=(index+1)%profiles.length;renderProfile();}
 document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b===btn)));document.querySelectorAll("main>section.panel").forEach(s=>s.classList.toggle("hidden",s.id!==btn.dataset.tab));}));
-$("likeBtn").addEventListener("click",()=>{const name=profiles[index].name;if(!liked.includes(name))liked.push(name);$("discoverStatus").textContent="Dodano serduszko demonstracyjne. Nie wysłano go do nikogo.";renderLikes();next();});
+$("likeBtn").addEventListener("click",()=>{const name=profiles[index].name;const alreadyLiked=liked.includes(name);if(!alreadyLiked)liked.push(name);renderLikes();next();$("discoverStatus").textContent=alreadyLiked?"To fikcyjne konto ma już serduszko w tej demonstracji.":"Dodano serduszko demonstracyjne. Nie wysłano go do nikogo.";});
 $("skipBtn").addEventListener("click",()=>{next();$("discoverStatus").textContent="Pokazano kolejny fikcyjny profil.";});
 $("reportBtn").addEventListener("click",()=>{$("discoverStatus").textContent="Dodano przykładowe zgłoszenie do lokalnej demonstracji. Nikt nie został zgłoszony.";reportStatus="Nowe zgłoszenie demo";$("reportState").textContent=reportStatus;});
 $("reviewBtn").addEventListener("click",()=>{$("reportState").textContent="Sprawdzone (demo)";$("reviewBtn").disabled=true;$("reviewBtn").textContent="Gotowe";});
+$("resetBtn").addEventListener("click",()=>{index=0;liked.length=0;reportStatus="Oczekuje";$("reportState").textContent=reportStatus;$("reviewBtn").disabled=false;$("reviewBtn").textContent="Oznacz jako sprawdzone";renderLikes();renderProfile();$("discoverStatus").textContent="Demonstrację wyczyszczono. Wszystkie dane nadal są fikcyjne i lokalne.";});
 $("year").textContent=new Date().getFullYear();renderProfile();
 </script>
 </body></html>
