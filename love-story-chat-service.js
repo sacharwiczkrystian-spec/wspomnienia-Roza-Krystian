@@ -183,3 +183,32 @@ export async function reportMessage(
 
   if (error) throw error;
 }
+
+/** Lista identyfikatorów kont zablokowanych przez zalogowanego użytkownika. */
+export async function listBlockedUserIds(supabase) {
+  const blocker_id = await currentUserId(supabase);
+  const { data, error } = await supabase
+    .from("chat_blocks")
+    .select("blocked_id, created_at")
+    .eq("blocker_id", blocker_id)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return (data ?? []).map(row => row.blocked_id);
+}
+
+/** Usuwa wyłącznie blokadę ustawioną przez zalogowanego użytkownika. */
+export async function unblockUser(supabase, blockedUserId) {
+  const blocker_id = await currentUserId(supabase);
+  if (!blockedUserId || blockedUserId === blocker_id) {
+    throw new Error("Nieprawidłowy użytkownik.");
+  }
+
+  const { error } = await supabase
+    .from("chat_blocks")
+    .delete()
+    .eq("blocker_id", blocker_id)
+    .eq("blocked_id", blockedUserId);
+
+  if (error) throw error;
+}
