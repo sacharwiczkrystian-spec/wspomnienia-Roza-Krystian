@@ -502,7 +502,7 @@ begin
   if v_actor is null or not love_story_private.is_chat_admin() then
     raise exception 'admin only';
   end if;
-  if p_report_id is null or p_status not in ('reviewing','resolved','dismissed') then
+  if p_report_id is null or p_status is null or p_status not in ('reviewing','resolved','dismissed') then
     raise exception 'invalid moderation action';
   end if;
   if p_moderator_note is not null and char_length(p_moderator_note) > 1000 then
