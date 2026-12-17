@@ -118,8 +118,11 @@ create table if not exists love_story_private.chat_access_audit (
   age_band text check (age_band is null or age_band in ('13_15','16_17')),
   consent_reference text,
   policy_version text not null,
+  consent_verified boolean not null default false,
   created_at timestamptz not null default now()
 );
+alter table love_story_private.chat_access_audit
+  add column if not exists consent_verified boolean not null default false;
 alter table love_story_private.chat_access_audit enable row level security;
 revoke all on love_story_private.chat_access_audit from public, anon, authenticated;
 
@@ -362,10 +365,14 @@ $fn$;
 revoke all on function public.admin_list_chat_access_requests() from public, anon;
 grant execute on function public.admin_list_chat_access_requests() to authenticated;
 
+-- Remove the earlier draft signature so it cannot bypass the explicit consent attestation.
+drop function if exists public.admin_review_chat_access(uuid,text,text,text,text);
+
 create or replace function public.admin_review_chat_access(
   p_user_id uuid, p_action text, p_age_band text default null,
   p_consent_reference text default null,
-  p_policy_version text default 'LOVE-STORY-CONSENT-v1'
+  p_policy_version text default 'LOVE-STORY-CONSENT-v1',
+  p_consent_verified boolean default false
 )
 returns text
 language plpgsql security definer
@@ -387,6 +394,9 @@ begin
   if p_action = 'approved' then
     if p_age_band is null or p_age_band not in ('13_15','16_17') then
       raise exception 'valid age band required';
+    end if;
+    if p_consent_verified is distinct from true then
+      raise exception 'independent guardian consent verification must be explicitly confirmed';
     end if;
     if length(trim(coalesce(p_consent_reference,''))) < 4
        or length(trim(coalesce(p_consent_reference,''))) > 120 then
@@ -414,17 +424,18 @@ begin
     where user_id = p_user_id;
 
   insert into love_story_private.chat_access_audit
-    (user_id, actor_id, action, age_band, consent_reference, policy_version)
+    (user_id, actor_id, action, age_band, consent_reference, policy_version, consent_verified)
   values (p_user_id, v_actor, p_action,
     case when p_action = 'approved' then p_age_band else null end,
     case when p_action = 'approved' then left(trim(p_consent_reference),120) else null end,
-    left(trim(coalesce(p_policy_version,'LOVE-STORY-CONSENT-v1')),80));
+    left(trim(coalesce(p_policy_version,'LOVE-STORY-CONSENT-v1')),80),
+    case when p_action = 'approved' then true else false end);
 
   return p_action;
 end;
 $fn$;
-revoke all on function public.admin_review_chat_access(uuid,text,text,text,text) from public, anon;
-grant execute on function public.admin_review_chat_access(uuid,text,text,text,text) to authenticated;
+revoke all on function public.admin_review_chat_access(uuid,text,text,text,text,boolean) from public, anon;
+grant execute on function public.admin_review_chat_access(uuid,text,text,text,text,boolean) to authenticated;
 
 -- No client access to eligibility or audit rows, including authenticated users.
 revoke all on love_story_private.chat_access_eligibility from public, anon, authenticated;
