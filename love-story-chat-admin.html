@@ -4,7 +4,7 @@
 :root{font:15px/1.5 system-ui;color:#30232b;background:#faf7f9}*{box-sizing:border-box}body{margin:0}header{background:white;border-bottom:1px solid #eadfe7;padding:16px 22px;font-weight:850}main{max-width:1000px;margin:28px auto;padding:0 16px}.card{background:white;border:1px solid #eadfe7;border-radius:16px;padding:20px;margin:14px 0}.muted{color:#756873;font-size:13px}.warning{background:#fff7e8;border:1px solid #efdcb5;padding:12px;border-radius:10px}.item{border-top:1px solid #eee;padding:16px 0;display:grid;grid-template-columns:1fr 170px 170px;gap:12px;align-items:center}select,input{font:inherit;padding:10px;border:1px solid #ddd;border-radius:9px;width:100%}button{font:inherit;border:0;border-radius:9px;background:#984b76;color:white;padding:10px 14px;cursor:pointer}button.secondary{background:#eee;color:#30232b}.actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:700px){.item{grid-template-columns:1fr}.actions{grid-column:1}}
 </style></head><body><header>♡ LOVE Story — panel administratora</header><main>
 <div class="warning"><b>Panel do przeglądu.</b> Zatwierdzaj wyłącznie po przeprowadzeniu zatwierdzonej weryfikacji zgody opiekuna i wieku. Nie wpisuj danych dokumentów ani danych wrażliwych. Administrator przydziela grupę wiekową — użytkownik nie wybiera jej sam.</div>
-<section class="card"><h1>Oczekujące na zgodę</h1><p class="muted" id="status">Sprawdzanie sesji i uprawnień…</p><div id="requests"></div></section>
+<section class="card"><h1>Zarządzanie dostępem do czatu</h1><p class="muted">Wszystkie zgłoszenia i konta z przyznanym dostępem. Możesz zatwierdzić, zmienić grupę, odrzucić albo cofnąć dostęp.</p><p class="muted" id="status">Sprawdzanie sesji i uprawnień…</p><div id="requests"></div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2"></script>
 <script>
@@ -14,13 +14,13 @@
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const {data:{user},error}=await sb.auth.getUser();
  if(error||!user){status.textContent="Zaloguj się kontem administratora.";return;}
- const {data:rows,error:loadError}=await sb.rpc("admin_list_chat_access_requests");
+ const {data:rows,error:loadError}=await sb.rpc("admin_list_chat_access_management");
  if(loadError){status.textContent="Brak dostępu administratora lub błąd pobierania: "+loadError.message;return;}
- status.textContent="Znaleziono zgłoszeń: "+rows.length;
+ status.textContent="Wszystkie konta: "+rows.length+" · oczekujące: "+rows.filter(r=>r.status==="pending_approval").length+" · zatwierdzone: "+rows.filter(r=>r.status==="approved").length;
  if(!rows.length){root.textContent="Brak zgłoszeń.";return;}
  for(const r of rows){
   const el=document.createElement("article");el.className="item";
-  el.innerHTML='<div><b>'+esc(r.display_name||r.username||r.user_id)+'</b><div class="muted">'+esc(r.username||"")+' · '+esc(r.status)+'</div><div class="muted">Utworzono: '+esc(new Date(r.created_at).toLocaleString("pl-PL"))+'</div></div>'+
+  el.innerHTML='<div><b>'+esc(r.display_name||r.username||r.user_id)+'</b><div class="muted">'+esc(r.username||"")+' · status: '+esc(r.status)+'</div><div class="muted">Obecna grupa: '+esc(r.age_band==='13_15'?'13–15':r.age_band==='16_17'?'16–17':'nieprzydzielona')+'</div><div class="muted">Utworzono: '+esc(new Date(r.created_at).toLocaleString("pl-PL"))+'</div></div>'+
    '<div><label class="muted">Grupa wiekowa</label><select class="band"><option value="">Wybierz</option><option value="13_15">13–15</option><option value="16_17">16–17</option></select></div>'+
    '<div><label class="muted">Referencja weryfikacji</label><input class="ref" maxlength="120" placeholder="Kod sprawdzenia"><label class="muted" style="display:block;margin-top:8px"><input class="consent" type="checkbox" style="width:auto"> Potwierdzam niezależną weryfikację zgody opiekuna</label></div>'+
    '<div class="actions"><button class="approve">Zatwierdź</button><button class="secondary reject">Odrzuć</button><button class="secondary revoke">Cofnij dostęp</button></div>';
