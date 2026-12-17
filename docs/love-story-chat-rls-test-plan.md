@@ -26,7 +26,7 @@ Nie używać prawdziwych danych nastolatków ani prawdziwych zgód opiekunów w 
 | 7 | A próbuje pisać do D bez zatwierdzonego dostępu | Odmowa |
 | 8 | B blokuje A | Nowe wiadomości A↔B i rozpoczęcie rozmowy są blokowane |
 | 9 | A blokuje B | Nowe wiadomości A↔B i rozpoczęcie rozmowy są blokowane |
-| 10 | Po blokadzie A i B odczytują wcześniejszą historię | Dozwolone, jeśli relacja i zatwierdzenie nadal istnieją |
+| 10 | Po blokadzie A lub B dowolna ze stron próbuje odczytać historię | Odmowa; blokada odcina również dostęp do historii |
 | 11 | A usuwa własną blokadę, ale B nadal blokuje A | Nadal odmowa wysyłania |
 | 12 | A usuwa własną blokadę, a B nie blokuje A | Wysyłanie znów możliwe, jeśli inne warunki nadal są spełnione |
 | 13 | anon próbuje czytać lub pisać | Odmowa |
@@ -105,3 +105,18 @@ Ważne: istniejąca polityka friend_requests_receiver_update dopuszcza odbiorcy 
 | 44 | Odbiorca próbuje ponownie zmienić status po zakończeniu zaproszenia | Brak zmiany / odmowa |
 
 Przed wdrożeniem sprawdzić, czy żaden inny ekran portalu nie polega na aktualizacji innych kolumn tabeli friend_requests.
+
+## Testy dodane dla prywatności zgłoszeń i moderacji
+
+| Test | Działanie | Oczekiwany wynik |
+|---|---|---|
+| 45 | Zwykły użytkownik próbuje odczytać `chat_reports` bezpośrednio | Odmowa; brak SELECT grant i brak polityki SELECT |
+| 46 | Zwykły użytkownik próbuje zmienić status lub notatkę zgłoszenia | Odmowa; brak UPDATE grant |
+| 47 | Zwykły użytkownik wywołuje `admin_list_chat_reports` | Odmowa |
+| 48 | Zwykły użytkownik wywołuje `admin_review_chat_report` | Odmowa |
+| 49 | Administrator pobiera kolejkę zgłoszeń | Dozwolone wyłącznie przez RPC po sprawdzeniu `admin_users` |
+| 50 | Administrator oznacza zgłoszenie jako reviewing/resolved/dismissed | Status i dane moderatora zapisane przez RPC |
+| 51 | Użytkownik próbuje bezpośrednio wstawić wniosek do `chat_access_requests` | Odmowa; wnioski tylko przez `chat_access_request()` |
+| 52 | Użytkownik blokuje drugą stronę, a potem próbuje odczytać historię | Odmowa po stronie serwera |
+| 53 | Użytkownik próbuje zgłosić wiadomość, której nadawca nie jest wskazanym zgłaszanym użytkownikiem | Odmowa |
+| 54 | Administrator wywołuje RPC moderacji z nieobsługiwanym lub pustym statusem | Odmowa |
