@@ -14,13 +14,18 @@
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const {data:{user},error}=await sb.auth.getUser();
  if(error||!user){status.textContent="Zaloguj się kontem administratora.";return;}
- const {data:rows,error:loadError}=await sb.rpc("admin_list_chat_access_management");
- if(loadError){status.textContent="Brak dostępu administratora lub błąd pobierania: "+loadError.message;return;}
+ let {data:rows,error:loadError}=await sb.rpc("admin_list_chat_access_management");
+ if(loadError){
+  const fallback=await sb.rpc("admin_list_chat_access_requests");
+  rows=fallback.data; loadError=fallback.error;
+  if(loadError){status.textContent="Brak dostępu administratora lub błąd pobierania: "+loadError.message;return;}
+  status.textContent="Lista działa w trybie podstawowym. Aby wyświetlać obecne grupy wiekowe, administrator systemu musi wdrożyć dodatkową migrację SQL.";
+ }
  status.textContent="Wszystkie konta: "+rows.length+" · oczekujące: "+rows.filter(r=>r.status==="pending_approval").length+" · zatwierdzone: "+rows.filter(r=>r.status==="approved").length;
  if(!rows.length){root.textContent="Brak zgłoszeń.";return;}
  for(const r of rows){
   const el=document.createElement("article");el.className="item";
-  el.innerHTML='<div><b>'+esc(r.display_name||r.username||r.user_id)+'</b><div class="muted">'+esc(r.username||"")+' · status: '+esc(r.status)+'</div><div class="muted">Obecna grupa: '+esc(r.age_band==='13_15'?'13–15':r.age_band==='16_17'?'16–17':'nieprzydzielona')+'</div><div class="muted">Utworzono: '+esc(new Date(r.created_at).toLocaleString("pl-PL"))+'</div></div>'+
+  el.innerHTML='<div><b>'+esc(r.display_name||r.username||r.user_id)+'</b><div class="muted">'+esc(r.username||"")+' · status: '+esc(r.status)+'</div><div class="muted">Obecna grupa: '+esc(r.age_band==='13_15'?'13–15':r.age_band==='16_17'?'16–17':(r.age_band===undefined?'szczegóły po migracji':'nieprzydzielona'))+'</div><div class="muted">Utworzono: '+esc(new Date(r.created_at).toLocaleString("pl-PL"))+'</div></div>'+
    '<div><label class="muted">Grupa wiekowa</label><select class="band"><option value="">Wybierz</option><option value="13_15">13–15</option><option value="16_17">16–17</option></select></div>'+
    '<div><label class="muted">Referencja weryfikacji</label><input class="ref" maxlength="120" placeholder="Kod sprawdzenia"><label class="muted" style="display:block;margin-top:8px"><input class="consent" type="checkbox" style="width:auto"> Potwierdzam niezależną weryfikację zgody opiekuna</label></div>'+
    '<div class="actions"><button class="approve">Zatwierdź</button><button class="secondary reject">Odrzuć</button><button class="secondary revoke">Cofnij dostęp</button></div>';
