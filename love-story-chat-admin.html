@@ -22,13 +22,13 @@
   const el=document.createElement("article");el.className="item";
   el.innerHTML='<div><b>'+esc(r.display_name||r.username||r.user_id)+'</b><div class="muted">'+esc(r.username||"")+' · '+esc(r.status)+'</div><div class="muted">Utworzono: '+esc(new Date(r.created_at).toLocaleString("pl-PL"))+'</div></div>'+
    '<div><label class="muted">Grupa wiekowa</label><select class="band"><option value="">Wybierz</option><option value="13_15">13–15</option><option value="16_17">16–17</option></select></div>'+
-   '<div><label class="muted">Referencja weryfikacji</label><input class="ref" maxlength="120" placeholder="Kod sprawdzenia"></div>'+
+   '<div><label class="muted">Referencja weryfikacji</label><input class="ref" maxlength="120" placeholder="Kod sprawdzenia"><label class="muted" style="display:block;margin-top:8px"><input class="consent" type="checkbox" style="width:auto"> Potwierdzam niezależną weryfikację zgody opiekuna</label></div>'+
    '<div class="actions"><button class="approve">Zatwierdź</button><button class="secondary reject">Odrzuć</button><button class="secondary revoke">Cofnij dostęp</button></div>';
   const call=async(action)=>{
    const band=el.querySelector(".band").value, ref=el.querySelector(".ref").value.trim();
-   if(action==="approved"&&(!band||ref.length<4)){alert("Wybierz grupę i wpisz wewnętrzny kod potwierdzenia przeprowadzonej weryfikacji.");return;}
+   if(action==="approved"&&(!band||ref.length<4||!el.querySelector(".consent").checked)){alert("Wybierz grupę, wpisz wewnętrzny kod i potwierdź, że zgoda opiekuna została niezależnie zweryfikowana.");return;}
    if(!confirm("Potwierdzasz akcję: "+action+"?"))return;
-   const {error}=await sb.rpc("admin_review_chat_access",{p_user_id:r.user_id,p_action:action,p_age_band:action==="approved"?band:null,p_consent_reference:action==="approved"?ref:null,p_policy_version:"LOVE-STORY-CONSENT-v1"});
+   const {error}=await sb.rpc("admin_review_chat_access",{p_user_id:r.user_id,p_action:action,p_age_band:action==="approved"?band:null,p_consent_reference:action==="approved"?ref:null,p_policy_version:"LOVE-STORY-CONSENT-v1",p_consent_verified:action==="approved"?el.querySelector(".consent").checked:false});
    if(error){alert("Nie udało się wykonać akcji: "+error.message);return;}
    status.textContent="Zapisano zmianę. Odśwież stronę, aby zobaczyć aktualny status.";
    el.remove();
