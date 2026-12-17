@@ -67,6 +67,17 @@ begin
   ) then
     raise exception 'Preflight failed: admin_users.user_id uuid is required';
   end if;
+
+  -- Do not silently adopt pre-existing chat objects with unknown columns or policies.
+  if to_regclass('public.chat_access_requests') is not null
+     or to_regclass('public.chat_blocks') is not null
+     or to_regclass('public.chat_conversations') is not null
+     or to_regclass('public.chat_messages') is not null
+     or to_regclass('public.chat_reports') is not null
+     or to_regclass('love_story_private.chat_access_eligibility') is not null
+     or to_regclass('love_story_private.chat_access_audit') is not null then
+    raise exception 'Preflight failed: one or more LOVE Story Chat objects already exist; inspect schema and policies before adapting this migration';
+  end if;
 end
 $preflight$;
 
@@ -99,16 +110,13 @@ create table if not exists public.chat_access_requests (
 );
 alter table public.chat_access_requests enable row level security;
 revoke all on public.chat_access_requests from public, anon, authenticated;
-grant select, insert on public.chat_access_requests to authenticated;
+grant select on public.chat_access_requests to authenticated;
 
 drop policy if exists chat_access_request_read_own on public.chat_access_requests;
 create policy chat_access_request_read_own on public.chat_access_requests
   for select to authenticated using (user_id = (select auth.uid()));
+-- Clients submit requests only through the guarded RPC; no direct table INSERT.
 drop policy if exists chat_access_request_insert_own on public.chat_access_requests;
-create policy chat_access_request_insert_own on public.chat_access_requests
-  for insert to authenticated with check (
-    user_id = (select auth.uid()) and status = 'pending_approval'
-  );
 
 create table if not exists love_story_private.chat_access_audit (
   id bigint generated always as identity primary key,
@@ -181,9 +189,17 @@ create table if not exists public.chat_reports (
   reason_code text not null check (reason_code in
     ('bullying','harassment','unsafe_contact','spam','other')),
   details text check (details is null or char_length(details) <= 1000),
+  status text not null default 'new'
+    check (status in ('new','reviewing','resolved','dismissed')),
+  moderator_note text check (moderator_note is null or char_length(moderator_note) <= 1000),
+  moderated_by uuid references auth.users(id),
+  moderated_at timestamptz,
+  updated_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
   constraint chat_reports_not_self check (reporter_id <> reported_user_id)
 );
+create index if not exists chat_reports_status_created_idx
+  on public.chat_reports (status, created_at desc);
 alter table public.chat_reports enable row level security;
 revoke all on public.chat_reports from public, anon, authenticated;
 grant insert on public.chat_reports to authenticated;
@@ -214,6 +230,11 @@ as $fn$
         and mine.age_band in ('13_15','16_17')
         and peer.approved and peer.guardian_consent_confirmed
         and peer.age_band = mine.age_band
+    )
+    and not exists (
+      select 1 from public.chat_blocks b
+      where (b.blocker_id = auth.uid() and b.blocked_id = p_other)
+         or (b.blocker_id = p_other and b.blocked_id = auth.uid())
     );
 $fn$;
 
@@ -437,6 +458,72 @@ $fn$;
 revoke all on function public.admin_review_chat_access(uuid,text,text,text,text,boolean) from public, anon;
 grant execute on function public.admin_review_chat_access(uuid,text,text,text,text,boolean) to authenticated;
 
+-- Moderation queue: reports are private; only an existing admin can read or triage them.
+-- The client has INSERT only. All report reads/updates go through these guarded RPCs.
+create or replace function public.admin_list_chat_reports()
+returns table(
+  report_id uuid, conversation_id uuid, message_id uuid,
+  reporter_id uuid, reported_user_id uuid, reason_code text,
+  details text, report_status text, moderator_note text,
+  created_at timestamptz, message_body text
+)
+language plpgsql
+security definer
+set search_path = pg_catalog, public, auth, love_story_private
+as $fn$
+begin
+  if auth.uid() is null or not love_story_private.is_chat_admin() then
+    raise exception 'admin only';
+  end if;
+
+  return query
+    select r.id, r.conversation_id, r.message_id, r.reporter_id,
+      r.reported_user_id, r.reason_code, r.details, r.status,
+      r.moderator_note, r.created_at, m.body
+    from public.chat_reports r
+    left join public.chat_messages m on m.id = r.message_id
+    order by case r.status when 'new' then 0 when 'reviewing' then 1 else 2 end,
+      r.created_at desc;
+end;
+$fn$;
+revoke all on function public.admin_list_chat_reports() from public, anon;
+grant execute on function public.admin_list_chat_reports() to authenticated;
+
+create or replace function public.admin_review_chat_report(
+  p_report_id uuid, p_status text, p_moderator_note text default null
+)
+returns text
+language plpgsql
+security definer
+set search_path = pg_catalog, public, auth, love_story_private
+as $fn$
+declare v_actor uuid := auth.uid();
+begin
+  if v_actor is null or not love_story_private.is_chat_admin() then
+    raise exception 'admin only';
+  end if;
+  if p_report_id is null or p_status not in ('reviewing','resolved','dismissed') then
+    raise exception 'invalid moderation action';
+  end if;
+  if p_moderator_note is not null and char_length(p_moderator_note) > 1000 then
+    raise exception 'moderator note too long';
+  end if;
+
+  update public.chat_reports
+    set status = p_status,
+        moderator_note = nullif(trim(p_moderator_note), ''),
+        moderated_by = v_actor,
+        moderated_at = now(),
+        updated_at = now()
+    where id = p_report_id;
+
+  if not found then raise exception 'report not found'; end if;
+  return p_status;
+end;
+$fn$;
+revoke all on function public.admin_review_chat_report(uuid,text,text) from public, anon;
+grant execute on function public.admin_review_chat_report(uuid,text,text) to authenticated;
+
 -- No client access to eligibility or audit rows, including authenticated users.
 revoke all on love_story_private.chat_access_eligibility from public, anon, authenticated;
 revoke all on love_story_private.chat_access_audit from public, anon, authenticated;
@@ -467,7 +554,7 @@ comment on table public.chat_conversations is
 comment on table public.chat_messages is
   'Text-only chat messages. No client updates, deletes, or attachments in MVP.';
 comment on table public.chat_reports is
-  'Private reports; users can submit but cannot read or modify reports.';
+  'Private reports; users can submit only. Existing admins triage through guarded RPCs.';
 comment on table love_story_private.chat_access_eligibility is
   'Restricted eligibility data. Never expose through Data API or client writes.';
 
