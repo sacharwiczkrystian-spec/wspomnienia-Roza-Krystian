@@ -52,7 +52,7 @@ async function stripeRequest(path, params, idempotencyKey) {
   }
   return data;
 }
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return reply(res, 405, { error: "Method not allowed" });
