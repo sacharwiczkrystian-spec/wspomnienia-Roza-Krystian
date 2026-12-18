@@ -17,14 +17,16 @@
 (()=>{"use strict";const URL="https://khggputlakhupiypybic.supabase.co",KEY="sb_publishable_NKmlxY9hjAVDeSD4FEhZhQ_8_AOunOe",$=id=>document.getElementById(id);const sb=supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,experimental:{passkey:true}}});let user,company,accountKind="company";
 const say=(s,where="loginStatus")=>$(where).textContent=s;
 const nipValid=n=>/^\d{10}$/.test(n)&&[6,5,7,2,3,4,5,6,7].reduce((a,w,i)=>a+w*Number(n[i]),0)%11===Number(n[9]);
-async function api(action){const {data:{session}}=await sb.auth.getSession();const r=await fetch("/api/company-accounts",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({action})});const d=await r.json();if(!r.ok)throw Error(d.error||"Błąd serwera");return d}
+async function api(action){const {data:{session}}=await sb.auth.getSession();if(!session)throw Error("Sesja wygasła. Zaloguj się ponownie.");const r=await fetch("/api/company-accounts",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({action})});const raw=await r.text();let d;try{d=raw?JSON.parse(raw):{}}catch(error){console.error("Nieprawidłowa odpowiedź API firmy:",r.status,raw);throw Error("Serwer zwrócił nieprawidłową odpowiedź (HTTP "+r.status+"). Spróbuj ponownie później.")}if(!r.ok)throw Error(d.error||"Błąd serwera HTTP "+r.status);return d}
 async function loadAds(){const box=$("myAds");box.textContent="Ładowanie…";let query=sb.from("company_ads").select("title,description,status,admin_note,created_at").order("created_at",{ascending:false});query=accountKind==="collaborator"?query.eq("created_by",user.id):query.eq("company_user_id",user.id);const {data,error}=await query;if(error)throw error;box.replaceChildren();if(!data.length){box.textContent="Nie dodano jeszcze żadnych reklam z tego konta.";return}data.forEach(a=>{const d=document.createElement("div");d.className="ad";const h=document.createElement("strong");h.textContent=a.title+" — "+({pending:"Oczekuje",approved:"Opublikowana",rejected:"Odrzucona"}[a.status]||a.status);const p=document.createElement("p");p.textContent=a.description;d.append(h,p);if(a.admin_note){const n=document.createElement("p");n.textContent="Uwagi: "+a.admin_note;d.append(n)}box.append(d)})}
 async function companyPremiumApi(action){
  const {data:{session}}=await sb.auth.getSession();
  if(!session)throw Error("Zaloguj się ponownie.");
  const response=await fetch("/api/company-premium",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify({action})});
- const data=await response.json().catch(()=>({}));
- if(!response.ok)throw Error(data.error||"Nie udało się wykonać operacji Premium.");
+ const raw=await response.text();
+ let data;
+ try{data=raw?JSON.parse(raw):{}}catch(error){console.error("Nieprawidłowa odpowiedź Premium API:",response.status,raw);throw Error("Serwer Premium zwrócił nieprawidłową odpowiedź (HTTP "+response.status+"). Spróbuj ponownie później.")}
+ if(!response.ok)throw Error(data.error||"Nie udało się wykonać operacji Premium (HTTP "+response.status+").");
  return data;
 }
 async function loadPremium(){
