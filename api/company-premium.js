@@ -25,7 +25,7 @@ async function db(path, key, options = {}) {
   return raw ? JSON.parse(raw) : [];
 }
 async function authUser(req) {
-  const token = (req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+  const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
   if (!token) return null;
   const response = await fetch(SUPABASE_URL + "/auth/v1/user", {
     headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + token }
