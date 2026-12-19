@@ -1,0 +1,80 @@
+<!-- Wstaw w love-story-chat.html w <aside class="sidebar">,
+     nad sekcją "Zaakceptowani znajomi". -->
+<section class="sidebar-section" id="privateInviteSection">
+  <h2 class="heading">Prywatne zaproszenie</h2>
+  <p class="muted">Utwórz jednorazowy kod i przekaż go osobiście osobie, którą znasz.
+    Nie publikuj go w internecie.</p>
+  <button id="createFriendInvite" class="btn primary" type="button">Utwórz mój kod</button>
+  <div id="createdFriendInvite" class="invite hidden" aria-live="polite"></div>
+  <label class="muted" for="friendInviteCode">Masz kod od znajomego?</label>
+  <input id="friendInviteCode" inputmode="text" autocomplete="off" maxlength="64"
+    placeholder="Wklej 64-znakowy kod"
+    style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit">
+  <button id="redeemFriendInvite" class="btn" type="button">Wyślij zaproszenie</button>
+  <p id="friendInviteStatus" class="muted" role="status" aria-live="polite"></p>
+</section>
+
+<!-- W module script dodaj do importu:
+import { createPrivateFriendInvite, redeemPrivateFriendInvite }
+  from "./love-story-private-invites.js";
+
+Po utworzeniu klienta Supabase (sb) dodaj obsługę: -->
+<script type="module">
+  // Ten fragment należy scalić z istniejącym skryptem modułowym,
+  // nie wklejać jako drugi niezależny moduł inicjalizujący stronę.
+  const inviteStatus = document.getElementById("friendInviteStatus");
+  const createInviteButton = document.getElementById("createFriendInvite");
+  const redeemInviteButton = document.getElementById("redeemFriendInvite");
+  const createdInviteBox = document.getElementById("createdFriendInvite");
+  const inviteCodeInput = document.getElementById("friendInviteCode");
+
+  createInviteButton?.addEventListener("click", async () => {
+    createInviteButton.disabled = true;
+    inviteStatus.textContent = "Tworzę kod…";
+    try {
+      const code = await createPrivateFriendInvite(sb);
+      createdInviteBox.replaceChildren();
+      const codeText = document.createElement("code");
+      codeText.textContent = code;
+      const copyButton = document.createElement("button");
+      copyButton.type = "button";
+      copyButton.className = "btn";
+      copyButton.textContent = "Kopiuj kod";
+      copyButton.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          inviteStatus.textContent = "Kod skopiowany. Przekaż go tylko osobie, którą znasz.";
+        } catch {
+          inviteStatus.textContent = "Nie udało się skopiować kodu. Możesz zaznaczyć go ręcznie.";
+        }
+      });
+      const expiry = document.createElement("p");
+      expiry.className = "muted";
+      expiry.textContent = "Kod jest jednorazowy i wygasa po 24 godzinach.";
+      createdInviteBox.append(codeText, copyButton, expiry);
+      createdInviteBox.classList.remove("hidden");
+      inviteStatus.textContent = "Nie publikuj kodu i nie wysyłaj go nieznajomym.";
+    } catch (error) {
+      inviteStatus.textContent = error.message || "Nie udało się utworzyć kodu.";
+    } finally {
+      createInviteButton.disabled = false;
+    }
+  });
+
+  redeemInviteButton?.addEventListener("click", async () => {
+    redeemInviteButton.disabled = true;
+    inviteStatus.textContent = "Sprawdzam kod…";
+    try {
+      const result = await redeemPrivateFriendInvite(sb, inviteCodeInput.value);
+      inviteStatus.textContent = result.status === "request_sent"
+        ? "Zaproszenie wysłane. Druga osoba musi je zaakceptować."
+        : "Zaproszenie lub znajomość już istnieje.";
+      inviteCodeInput.value = "";
+      await renderFriendLists();
+    } catch (error) {
+      inviteStatus.textContent = error.message || "Nie udało się użyć kodu.";
+    } finally {
+      redeemInviteButton.disabled = false;
+    }
+  });
+</script>
