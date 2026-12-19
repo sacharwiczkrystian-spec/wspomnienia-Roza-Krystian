@@ -1,38 +1,26 @@
-# LOVE Story Społeczność — bezpieczny szkielet
+# LOVE Story — prywatne zaproszenia kodem (projekt)
 
-## Stan
-To jest statyczna strona informacyjna pod adresem `/spolecznosc/`. Nie ma rejestracji, logowania, profili, uploadu zdjęć, serduszek, dopasowań, wiadomości ani przechowywania danych użytkowników.
+## Zawartość
+- `love-story-private-invites.js` — klientowe wywołania dwóch RPC.
+- `love-story-private-invites-ui.html` — fragment interfejsu i obsługi zdarzeń do scalenia z istniejącym `love-story-chat.html`.
+- `friend-invite-review-only.sql` — szkic tabel i funkcji RPC.
 
-## Założenia produktu
-- Dwie niezależne przestrzenie: 13–17 oraz 18+.
-- Dla osób 13–17 lat: społeczność rówieśnicza o charakterze koleżeńskim i wsparciowym, bez funkcji randkowych i bez prywatnych rozmów 1:1 na etapie uruchomienia.
-- Dorośli nie mogą wyszukiwać, przeglądać ani kontaktować się z osobami niepełnoletnimi.
-- Wybór kafelka na stronie nie weryfikuje wieku.
-- Dane profilu mają być minimalne; brak publicznych danych kontaktowych i dokładnej lokalizacji.
-- Zdjęcia pozostają wyłączone do czasu wdrożenia moderacji, kontroli dostępu i usuwania metadanych EXIF.
+## Założenia
+Zamiast wyszukiwania dowolnych profili użytkownik tworzy prywatny, jednorazowy kod o wysokiej losowości. Przekazuje go osobiście znanej osobie. Kod wygasa po 24 godzinach. Serwer ponownie sprawdza zatwierdzenie obu kont, zgodę opiekuna, tę samą grupę wiekową oraz blokady. Po użyciu kod jest zużywany, a odbiorca nadal musi zaakceptować standardowe zaproszenie.
 
-## Wymagania przed backendem
-1. Zaprojektować proces weryfikacji kategorii wieku, proporcjonalny do ryzyka i minimalizujący gromadzenie danych.
-2. Ustalić osobne role, tabele lub jednoznaczne partycjonowanie danych według kategorii wieku.
-3. Wymusić izolację kategorii wieku po stronie serwera i RLS; nie polegać na filtrach frontendowych.
-4. Dodać testy negatywne: użytkownik jednej kategorii nie może odczytać ani wyszukać danych drugiej kategorii, także przez bezpośrednie API.
-5. Zaprojektować procedury zgłaszania, blokowania, moderacji i eskalacji.
-6. Przygotować regulamin, politykę prywatności, zasady retencji i usuwania danych oraz procedury dla osób niepełnoletnich.
-7. Przeprowadzić przegląd bezpieczeństwa i testy przed włączeniem jakichkolwiek funkcji interaktywnych.
+## Integracja
+1. Nie zastępuj całego `love-story-chat.html`; scal fragment HTML w sekcji sidebar.
+2. Dodaj import z `love-story-private-invites.js` do istniejącego importu modułowego.
+3. Dodaj obsługę przycisków wewnątrz istniejącego modułu po utworzeniu klienta `sb`.
+4. SQL jest wyłącznie szkicem do review. Nie uruchamiaj go w produkcji.
+5. Najpierw przygotuj odizolowane staging z fikcyjnymi kontami i wykonaj testy negatywne.
 
-## Zasady techniczne
-- Nigdy nie umieszczać kluczy serwisowych, tokenów administracyjnych ani sekretów w HTML/JS po stronie klienta.
-- Włączyć MFA dla kont administratorów i moderatorów.
-- Ograniczyć uprawnienia do minimum; rejestrować działania administracyjne bez zapisywania haseł i tokenów.
-- Upload zdjęć: prywatny bucket, limity rozmiaru/formatu, skanowanie, moderacja przed publikacją, usuwanie EXIF, podpisane krótkotrwałe URL-e.
-- Wiadomości (jeśli kiedykolwiek wdrożone): kontrola dostępu po stronie serwera, limity antyspamowe, blokady, zgłoszenia, retencja i możliwość zakończenia kontaktu.
-- Nie wdrażać funkcji lokalizacji, śledzenia, publicznego wyszukiwania po danych osobowych ani kontaktów między kategoriami wieku.
+## Ograniczenia i ryzyka wymagające review
+- Szkic zakłada kolumny `friend_requests(from_user, to_user, status)` oraz istniejące tabele `chat_blocks` i `love_story_private.chat_access_eligibility`.
+- Trzeba zweryfikować unikalne ograniczenia `friend_requests` i obsługę wyścigów przy równoczesnym użyciu kodu.
+- Trzeba sprawdzić, czy `gen_random_uuid()` jest dostępne w środowisku Supabase.
+- Przed użyciem należy dodać testy integracyjne, testy RLS, retencję kodów i prób oraz przegląd moderatora.
+- Nie wykonano migracji, commita, PR ani wdrożenia. Kod nie został uruchomiony ani przetestowany z bazą.
 
-## Pliki
-- `index.html` — publiczny, statyczny portal projektu.
-- `chats.html` — interaktywna makieta czatów grupowych oraz koncepcyjnego widoku rozmowy 1:1 wyłącznie dla dorosłych; nie wysyła ani nie zapisuje wiadomości.
-
-## Makiety komunikacji
-- Wiek 13–17: wyłącznie moderowane pokoje grupowe, bez prywatnych rozmów 1:1 i bez funkcji randkowych.
-- Wiek 18+: podgląd grup i koncepcyjnego prywatnego czatu dostępnego dopiero po wzajemnej zgodzie.
-- Obecny interfejs jest demonstracją bez backendu; nie wolno traktować go jako działającego komunikatora.
+## Bezpieczeństwo
+Nie publikuj kodu w otwartych miejscach. Nie udostępniaj w interfejsie profili, imion ani nicków przed akceptacją zaproszenia. Nie używaj klucza `service_role` w przeglądarce.
